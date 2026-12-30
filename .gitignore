@@ -1,0 +1,10 @@
+local/config.json
+local/data/
+local/*.sqlite*
+assets/
+.env
+.env.*
+node_modules/
+dist/
+*.zip
+*.tar.gz
