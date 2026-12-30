@@ -9,6 +9,7 @@ test('clean portable workspace, real routes, token boundary and persisted progre
  const p=mkdtempSync(join(tmpdir(),'stark-open-'));
  const c=JSON.parse(readFileSync(new URL('./config.example.json',import.meta.url)));
  Object.assign(c,{displayName:'Local Tester',workspaceName:'Example workspace',ownerId:'local_test',roomKey:'workspace_test',agentToken:randomBytes(32).toString('hex')});
+ c.sceneManifest="";
  c.roles.peter={name:'Worker A',job:'Developer'};
  const {fetchLocal,db,missing,sceneReady,sceneState}=createOffice(c,{dataDirectory:p,assetDirectory:join(p,'assets')});
  const request=(url,opts={})=>fetchLocal(new Request('http://127.0.0.1:4173'+url,{...opts,headers:{host:'127.0.0.1:4173',...opts.headers}}));

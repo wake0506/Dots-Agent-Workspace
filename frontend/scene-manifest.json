@@ -1,0 +1,1950 @@
+{
+  "contractVersion": 3,
+  "units": "meters",
+  "up": "Y",
+  "scope": "STARK OFFICE approved world-space resource generation",
+  "anchors": {
+    "units": "meters",
+    "up": "Y",
+    "coordinate_system": "glTF right-handed, x east, z south",
+    "roles": {
+      "jarvis": {
+        "name": "JARVIS",
+        "node": "role_jarvis",
+        "world": [
+          0,
+          2,
+          0
+        ],
+        "click_root": "role_jarvis",
+        "character_node": "JARVIS_projection",
+        "label_anchor": "hologram center",
+        "lite_anchor": [
+          0.49724288819943413,
+          0.48816517682655813
+        ],
+        "lite_bounds": [
+          0.451533820610572,
+          0.40360210387694884,
+          0.5400458242080708,
+          0.5756286475500565
+        ],
+        "status_world": [
+          0,
+          3.4122729301452637,
+          0
+        ]
+      },
+      "banner": {
+        "name": "Bruce Banner",
+        "node": "role_banner",
+        "world": [
+          -9.6499996,
+          2.2113886,
+          -3.6600001
+        ],
+        "click_root": "role_banner",
+        "character_node": "figure_banner",
+        "label_anchor": "above head",
+        "lite_anchor": [
+          0.24557702082760707,
+          0.4142445914989011
+        ],
+        "lite_bounds": [
+          0.21290543745263463,
+          0.40843882571700374,
+          0.2831962551755441,
+          0.5386242466389373
+        ],
+        "status_world": [
+          -9.649999618530273,
+          2.331388473510742,
+          -3.6600000858306885
+        ]
+      },
+      "peter": {
+        "name": "Peter Parker",
+        "node": "role_peter",
+        "world": [
+          -6.7317057,
+          1.9128159,
+          5.1730971
+        ],
+        "click_root": "role_peter",
+        "character_node": "figure_peter",
+        "label_anchor": "above head",
+        "lite_anchor": [
+          0.22068707194505172,
+          0.6431818943558747
+        ],
+        "lite_bounds": [
+          0.20811164400203858,
+          0.6347033887683146,
+          0.25203928579577906,
+          0.7337703215136323
+        ],
+        "status_world": [
+          -6.731705665588379,
+          2.032815933227539,
+          5.173097133636475
+        ]
+      },
+      "hawkeye": {
+        "name": "Clint Barton",
+        "node": "role_hawkeye",
+        "world": [
+          4.063355,
+          1.6870447,
+          6.52034
+        ],
+        "click_root": "role_hawkeye",
+        "character_node": "figure_hawkeye",
+        "label_anchor": "above head",
+        "lite_anchor": [
+          0.680327936191265,
+          0.7129337772753647
+        ],
+        "lite_bounds": [
+          0.6500915253044546,
+          0.7039769615660676,
+          0.7000129686739611,
+          0.8413539717920785
+        ],
+        "status_world": [
+          4.063354969024658,
+          1.8070447444915771,
+          6.5203399658203125
+        ]
+      },
+      "widow": {
+        "name": "Natasha Romanoff",
+        "node": "role_widow",
+        "world": [
+          7.3285284,
+          1.9632831,
+          4.1131363
+        ],
+        "click_root": "role_widow",
+        "character_node": "figure_widow",
+        "label_anchor": "above head",
+        "lite_anchor": [
+          0.7781399184858111,
+          0.5971290167993691
+        ],
+        "lite_bounds": [
+          0.7617857268208581,
+          0.5891341731554589,
+          0.7926820293738556,
+          0.7012626527821451
+        ],
+        "status_world": [
+          7.32852840423584,
+          2.083282947540283,
+          4.113136291503906
+        ]
+      },
+      "reed": {
+        "name": "Reed Richards",
+        "node": "role_reed",
+        "world": [
+          5.5999999,
+          1.6589417,
+          -4.25
+        ],
+        "click_root": "role_reed",
+        "character_node": "figure_reed",
+        "label_anchor": "above head",
+        "lite_anchor": [
+          0.636909401795672,
+          0.4295204417864896
+        ],
+        "lite_bounds": [
+          0.6235528113628124,
+          0.42396880025086436,
+          0.6816679957820672,
+          0.5067386064429173
+        ],
+        "status_world": [
+          5.599999904632568,
+          1.7789417505264282,
+          -4.25
+        ]
+      },
+      "captain": {
+        "name": "Steve Rogers",
+        "node": "role_captain",
+        "world": [
+          -2.5,
+          1.6661582,
+          -5.9400001
+        ],
+        "click_root": "role_captain",
+        "character_node": "figure_captain",
+        "label_anchor": "above head",
+        "lite_anchor": [
+          0.4378993616048515,
+          0.4067278966951319
+        ],
+        "lite_bounds": [
+          0.42574460709677464,
+          0.401478330133745,
+          0.44845771501483217,
+          0.48053514165801336
+        ],
+        "status_world": [
+          -2.5,
+          1.7861582040786743,
+          -5.940000057220459
+        ]
+      }
+    }
+  },
+  "cameras": {
+    "office": {
+      "position": [
+        -0.3830785030626062,
+        10.592716520723338,
+        17.942550770512298
+      ],
+      "target": [
+        0.10529062931471517,
+        0.34999999999999787,
+        -3.651544036628053
+      ],
+      "fov": 48.665915218332245,
+      "near": 0.22,
+      "far": 600,
+      "fit_bounds": false,
+      "orbit": {
+        "min_distance": 7,
+        "max_distance": 70,
+        "min_polar": 0.12,
+        "max_polar": 1.48
+      },
+      "default_framing": "User reference viewport 2004×1036, measured structural fit (2.49px RMS)",
+      "min_safe_aspect": 1.92
+    },
+    "top": {
+      "position": [
+        -1.75,
+        76,
+        -11
+      ],
+      "target": [
+        -1.75,
+        0,
+        -11
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "minimum_room_width": 49,
+      "minimum_room_height": 43,
+      "ortho_scale": 58,
+      "fit_bounds": false
+    },
+    "window": {
+      "position": [
+        0,
+        1.58,
+        -5.56
+      ],
+      "target": [
+        0,
+        2.28,
+        -21.5
+      ],
+      "fov": 50,
+      "lateral_translation_axis": "x",
+      "near": 0.42,
+      "far": 350
+    },
+    "window_left": {
+      "position": [
+        -1.82,
+        1.69,
+        -6.1
+      ],
+      "target": [
+        -0.29,
+        2.18,
+        -22.5
+      ],
+      "fov": 50,
+      "near": 0.42,
+      "far": 350
+    },
+    "window_right": {
+      "position": [
+        1.82,
+        1.69,
+        -6.1
+      ],
+      "target": [
+        0.29,
+        2.18,
+        -22.5
+      ],
+      "fov": 50,
+      "near": 0.42,
+      "far": 350
+    },
+    "placement": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "world_units": "meters",
+    "fov_definition": "vertical degrees",
+    "surround": {
+      "file": "stark_panorama_surround.glb",
+      "include_in_fit": false,
+      "pickable": false,
+      "placement": [
+        0,
+        0,
+        0
+      ]
+    },
+    "overview_fit": {
+      "position": [
+        -5,
+        30,
+        43
+      ],
+      "target": [
+        -1.75,
+        1,
+        -11
+      ],
+      "fov": 35.63778,
+      "near": 0.22,
+      "far": 600,
+      "fit_bounds": false,
+      "orbit": {
+        "min_distance": 12,
+        "max_distance": 85,
+        "min_polar": 0.1,
+        "max_polar": 1.48
+      }
+    },
+    "complete_overview": {
+      "position": [
+        -5,
+        30,
+        43
+      ],
+      "target": [
+        -1.75,
+        1,
+        -11
+      ],
+      "fov": 35.63778,
+      "near": 0.22,
+      "far": 600,
+      "fit_bounds": false,
+      "orbit": {
+        "min_distance": 12,
+        "max_distance": 85,
+        "min_polar": 0.1,
+        "max_polar": 1.48
+      }
+    },
+    "west_window": {
+      "position": [
+        -8.6999998,
+        1.6799999,
+        -0.9
+      ],
+      "target": [
+        -40,
+        1.72,
+        -0.9
+      ],
+      "fov": 50,
+      "near": 0.22,
+      "far": 600
+    },
+    "outdoor": {
+      "position": [
+        8,
+        24.5,
+        9.5
+      ],
+      "target": [
+        -1.75,
+        1.1,
+        -17.5
+      ],
+      "fov": 53,
+      "near": 0.22,
+      "far": 600,
+      "fit_bounds": false,
+      "bounds": {
+        "min": [
+          -25.5,
+          -0.6,
+          -32
+        ],
+        "max": [
+          22,
+          9.8,
+          -7.5
+        ]
+      },
+      "orbit": {
+        "min_distance": 24,
+        "max_distance": 180,
+        "min_polar": 0.13,
+        "max_polar": 1.1
+      },
+      "default_framing": "Independent rooftop orbit; 360° azimuth; fit actual terrace footprint, fixed safe above-roof center; no ocean/dome in fit."
+    },
+    "window_orbit": {
+      "target": [
+        0.0,
+        1.7006490903398768,
+        -8.307352142882335
+      ],
+      "orbit": {
+        "min_distance": 1.25,
+        "max_distance": 4.4,
+        "min_polar": 1.28,
+        "max_polar": 1.7
+      },
+      "default_framing": "Exact original window eye and gaze; local fixed collinear pivot; full azimuth and bounded elevation/dolly."
+    }
+  },
+  "interior": {
+    "url": "/assets/interior.9fa1aa638f037958.glb",
+    "sha256": "9fa1aa638f037958bd5818a0d3d8e04784dbf3f98b1a0d792a0376316cd07476",
+    "bytes": 18509348,
+    "mime": "model/gltf-binary",
+    "embeddedImages": 46
+  },
+  "surround": {
+    "url": "/assets/surround.cacce9eff87135f6.glb",
+    "sha256": "cacce9eff87135f62460af77f1a84f510e99fc445153e266f0d93af43b150e87",
+    "bytes": 530096,
+    "mime": "model/gltf-binary",
+    "embeddedImages": 3,
+    "includeInFit": false,
+    "pickable": false
+  },
+  "window": {
+    "url": "/assets/window.41bb0485a83bf9a1.glb",
+    "sha256": "41bb0485a83bf9a159b03493eec87c38e6b6124ebe696af73c60143696ec7dc5",
+    "bytes": 22834128,
+    "mime": "model/gltf-binary",
+    "embeddedImages": 29,
+    "enabled": true,
+    "placement": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    }
+  },
+  "viewer": {
+    "url": "/assets/hq-viewer.ef376e2cb189124f.js",
+    "sha256": "ef376e2cb189124fd41639c916767a546bfe4ab5c960000a9cb954210f644548",
+    "bytes": 758984,
+    "mime": "text/javascript;charset=utf-8"
+  },
+  "lite": {
+    "url": "/assets/lite.09c62d0e7354a515.webp",
+    "sha256": "09c62d0e7354a5159b5f3f29a8209bf973b1bc883d42a15172d127a1d304cb86",
+    "bytes": 4109436,
+    "mime": "image/webp",
+    "width": 4096,
+    "height": 2118,
+    "anchors": {
+      "jarvis": {
+        "x": 0.49724288819943413,
+        "y": 0.48816517682655813,
+        "status_x": 0.49716451166428155,
+        "status_y": 0.40795499092782406,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_jarvis"
+      },
+      "banner": {
+        "x": 0.24557702082760707,
+        "y": 0.4142445914989011,
+        "status_x": 0.24506688313561126,
+        "status_y": 0.40843882571700374,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_banner"
+      },
+      "peter": {
+        "x": 0.22068707194505172,
+        "y": 0.6431818943558747,
+        "status_x": 0.2197989914429515,
+        "status_y": 0.6347033887683146,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_peter"
+      },
+      "hawkeye": {
+        "x": 0.680327936191265,
+        "y": 0.7129337772753647,
+        "status_x": 0.6809499054600379,
+        "status_y": 0.7039769615660676,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_hawkeye"
+      },
+      "widow": {
+        "x": 0.7781399184858111,
+        "y": 0.5971290167993691,
+        "status_x": 0.7789596643843821,
+        "status_y": 0.5891341731554589,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_widow"
+      },
+      "reed": {
+        "x": 0.636909401795672,
+        "y": 0.4295204417864896,
+        "status_x": 0.6371732919240358,
+        "status_y": 0.42396880025086436,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_reed"
+      },
+      "captain": {
+        "x": 0.4378993616048515,
+        "y": 0.4067278966951319,
+        "status_x": 0.43778706542637214,
+        "status_y": 0.401478330133745,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_captain"
+      }
+    }
+  },
+  "liteDay": {
+    "url": "/assets/lite-day.81cff05c9038e1c3.webp",
+    "sha256": "81cff05c9038e1c3ae7bf95598141194a654e447defbb33709e068140b6f7ad1",
+    "bytes": 3803848,
+    "mime": "image/webp",
+    "width": 4096,
+    "height": 2118,
+    "anchors": {
+      "jarvis": {
+        "x": 0.49724288819943413,
+        "y": 0.48816517682655813,
+        "status_x": 0.49716451166428155,
+        "status_y": 0.40795499092782406,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_jarvis"
+      },
+      "banner": {
+        "x": 0.24557702082760707,
+        "y": 0.4142445914989011,
+        "status_x": 0.24506688313561126,
+        "status_y": 0.40843882571700374,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_banner"
+      },
+      "peter": {
+        "x": 0.22068707194505172,
+        "y": 0.6431818943558747,
+        "status_x": 0.2197989914429515,
+        "status_y": 0.6347033887683146,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_peter"
+      },
+      "hawkeye": {
+        "x": 0.680327936191265,
+        "y": 0.7129337772753647,
+        "status_x": 0.6809499054600379,
+        "status_y": 0.7039769615660676,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_hawkeye"
+      },
+      "widow": {
+        "x": 0.7781399184858111,
+        "y": 0.5971290167993691,
+        "status_x": 0.7789596643843821,
+        "status_y": 0.5891341731554589,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_widow"
+      },
+      "reed": {
+        "x": 0.636909401795672,
+        "y": 0.4295204417864896,
+        "status_x": 0.6371732919240358,
+        "status_y": 0.42396880025086436,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_reed"
+      },
+      "captain": {
+        "x": 0.4378993616048515,
+        "y": 0.4067278966951319,
+        "status_x": 0.43778706542637214,
+        "status_y": 0.401478330133745,
+        "visible": true,
+        "occluded": false,
+        "roleNode": "role_captain"
+      }
+    }
+  },
+  "weather": {
+    "timeZone": "Asia/Singapore",
+    "startHour": 9,
+    "endHour": 16,
+    "day": {
+      "sky": {
+        "url": "/assets/day-sky.2023d810dc4360e2.webp",
+        "sha256": "2023d810dc4360e2657330c0106e7902f32c1691b54e61790a7389eb6c4604fe",
+        "bytes": 696240,
+        "mime": "image/webp",
+        "width": 2048,
+        "height": 1024
+      },
+      "skyMaterial": "Atmosphere | sunset strata on celestial dome",
+      "skyEmissiveIntensity": 1,
+      "oceanMaterial": "Far ocean",
+      "oceanColor": [
+        0.04,
+        0.105,
+        0.155
+      ],
+      "oceanRoughness": 0.21,
+      "oceanMetalness": 0.035,
+      "sun": {
+        "direction": [
+          -0.18501017583951446,
+          0.3480191415791947,
+          -0.9190505491703448
+        ],
+        "position": [
+          -7.770427385259607,
+          14.61680394632618,
+          -44.600123065154484
+        ],
+        "target": [
+          0,
+          0,
+          -6
+        ],
+        "color": 16774372,
+        "intensity": 2.38,
+        "castShadow": true,
+        "shadowNear": 0.4,
+        "shadowFar": 87,
+        "shadowHalfWidth": 25,
+        "shadowHalfHeight": 23,
+        "shadowNormalBias": 0.035,
+        "shadowBias": -0.00013,
+        "shadowMapSize": 2048,
+        "type": "directional"
+      },
+      "hemi": {
+        "skyColor": 10994912,
+        "groundColor": 11184032,
+        "intensity": 0.95
+      },
+      "fill": {
+        "color": 14806522,
+        "position": [
+          -9,
+          17,
+          16
+        ],
+        "target": [
+          0,
+          0,
+          -6
+        ],
+        "intensity": 0.38,
+        "castShadow": false
+      },
+      "outdoorLampMultiplier": 0,
+      "pool": {
+        "roughness": 0.17,
+        "envMapIntensity": 0.34,
+        "specularIntensity": 0.48
+      },
+      "interiorOverrides": {
+        "hidden-preview-warm-window-key": {
+          "color": 15463935,
+          "position": [
+            -5,
+            6.6,
+            -8.5
+          ],
+          "intensity": 79
+        },
+        "hidden-preview-neutral-room-fill": {
+          "color": 15266559,
+          "intensity": 26
+        },
+        "hidden-preview-front-soft-fill": {
+          "color": 15792127,
+          "intensity": 33
+        },
+        "hidden-task-banner": {
+          "intensity": 21
+        },
+        "hidden-task-peter": {
+          "intensity": 25
+        },
+        "hidden-task-hawkeye": {
+          "intensity": 22
+        },
+        "hidden-task-widow": {
+          "intensity": 22
+        },
+        "hidden-task-reed": {
+          "intensity": 23
+        },
+        "hidden-task-captain": {
+          "intensity": 23
+        },
+        "hidden-task-jarvis": {
+          "intensity": 14
+        },
+        "gallery-front-ceiling-1": {
+          "intensity": 31
+        },
+        "gallery-front-ceiling-2": {
+          "intensity": 31
+        },
+        "gallery-front-ceiling-3": {
+          "intensity": 31
+        },
+        "actual-left-wall-source-1": {
+          "intensity": 7,
+          "color": 15199738
+        },
+        "actual-left-wall-source-3": {
+          "intensity": 7,
+          "color": 15199738
+        },
+        "actual-left-wall-source-5": {
+          "intensity": 7,
+          "color": 15199738
+        }
+      },
+      "dayOnlyNodes": [
+        "V11_DAY_SOLAR_DISC"
+      ],
+      "hiddenResourceNodes": [
+        "V11_DAY_OCEAN_NORMAL_RESOURCE"
+      ],
+      "outdoorEmissiveOff": [
+        "Warm frosted lantern glass",
+        "CONCEPT warm frosted interior lamps"
+      ],
+      "outdoorEmissiveDayOverrides": {
+        "Warm frosted lantern glass": {
+          "color": [
+            0.28,
+            0.31,
+            0.32
+          ],
+          "roughness": 0.55
+        },
+        "CONCEPT warm frosted interior lamps": {
+          "color": [
+            0.28,
+            0.31,
+            0.32
+          ],
+          "roughness": 0.55
+        }
+      },
+      "oceanWave": {
+        "normalMaterial": "HQ daylight ocean normal resource",
+        "normalNode": "V11_DAY_OCEAN_NORMAL_RESOURCE",
+        "repeat": [
+          9.375,
+          9.375
+        ],
+        "normalScale": [
+          0.69,
+          0.69
+        ],
+        "specularIntensity": 0.72,
+        "ior": 1.333
+      },
+      "oceanHaze": {
+        "center": [
+          0,
+          -7.5
+        ],
+        "start": 108,
+        "end": 224,
+        "max": 1,
+        "projection": {
+          "center": [
+            0,
+            0,
+            -7.5
+          ],
+          "radius": 256
+        }
+      },
+      "twilightOceanHaze": {
+        "center": [
+          0,
+          -7.5
+        ],
+        "start": 108,
+        "end": 224,
+        "max": 1,
+        "projection": {
+          "center": [
+            0,
+            0,
+            -7.5
+          ],
+          "radius": 256
+        }
+      }
+    }
+  },
+  "doors": [
+    {
+      "id": "right_glass_door",
+      "node": "HQ_right_glass_door_pivot",
+      "world": [
+        10.4399996,
+        0,
+        -7.5
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "openAngle": -0.95993109
+    }
+  ],
+  "lighting": {
+    "exterior": [
+      {
+        "id": "east-warm-room-1",
+        "type": "point",
+        "position": [
+          18.65,
+          1.569,
+          -10.15
+        ],
+        "color": 16765083,
+        "intensity": 22,
+        "distance": 5.3,
+        "decay": 2,
+        "castShadow": false
+      },
+      {
+        "id": "east-warm-room-3",
+        "type": "point",
+        "position": [
+          18.65,
+          1.569,
+          -19.05
+        ],
+        "color": 16765083,
+        "intensity": 22,
+        "distance": 5.3,
+        "decay": 2,
+        "castShadow": false
+      },
+      {
+        "id": "west-covered-lounge-1",
+        "type": "point",
+        "position": [
+          -20.5,
+          2.28,
+          -17.1
+        ],
+        "color": 16765343,
+        "intensity": 16,
+        "distance": 4.8,
+        "decay": 2,
+        "castShadow": false
+      },
+      {
+        "id": "west-covered-lounge-2",
+        "type": "point",
+        "position": [
+          -16.6,
+          2.28,
+          -17.1
+        ],
+        "color": 16765343,
+        "intensity": 16,
+        "distance": 4.8,
+        "decay": 2,
+        "castShadow": false
+      },
+      {
+        "id": "west-covered-lounge-3",
+        "type": "point",
+        "position": [
+          -12.8,
+          2.28,
+          -17.1
+        ],
+        "color": 16765343,
+        "intensity": 16,
+        "distance": 4.8,
+        "decay": 2,
+        "castShadow": false
+      },
+      {
+        "id": "outer-tree-left",
+        "type": "spot",
+        "position": [
+          11.07,
+          0.232,
+          -21.77
+        ],
+        "target": [
+          11.25,
+          3.45,
+          -21.2
+        ],
+        "color": 16761976,
+        "intensity": 33,
+        "distance": 6.4,
+        "decay": 2,
+        "angle": 0.52,
+        "penumbra": 0.64,
+        "castShadow": false
+      },
+      {
+        "id": "outer-tree-right",
+        "type": "spot",
+        "position": [
+          11.78,
+          0.232,
+          -21.86
+        ],
+        "target": [
+          11.48,
+          3.8,
+          -21.2
+        ],
+        "color": 16761976,
+        "intensity": 34,
+        "distance": 6.4,
+        "decay": 2,
+        "angle": 0.52,
+        "penumbra": 0.64,
+        "castShadow": false
+      },
+      {
+        "id": "inner-tree-west",
+        "type": "spot",
+        "position": [
+          13.75,
+          -0.16499999999999998,
+          -17.48
+        ],
+        "target": [
+          13.97,
+          3.5,
+          -17.5
+        ],
+        "color": 16761976,
+        "intensity": 37,
+        "distance": 6.4,
+        "decay": 2,
+        "angle": 0.52,
+        "penumbra": 0.64,
+        "castShadow": false
+      },
+      {
+        "id": "inner-tree-east",
+        "type": "spot",
+        "position": [
+          14.37,
+          -0.16499999999999998,
+          -17.94
+        ],
+        "target": [
+          14.15,
+          3.9,
+          -17.65
+        ],
+        "color": 16761976,
+        "intensity": 37,
+        "distance": 6.4,
+        "decay": 2,
+        "angle": 0.52,
+        "penumbra": 0.64,
+        "castShadow": false
+      },
+      {
+        "id": "wanda-path-lamp",
+        "type": "spot",
+        "position": [
+          12.35,
+          1.395,
+          -21.12
+        ],
+        "target": [
+          10.95,
+          0.5,
+          -20.45
+        ],
+        "color": 16765083,
+        "intensity": 18,
+        "distance": 4,
+        "decay": 2,
+        "angle": 0.6,
+        "penumbra": 0.65,
+        "castShadow": false
+      }
+    ],
+    "poolReflection": [
+      1.52,
+      -0.06606289,
+      -16.450001
+    ],
+    "interior": [
+      {
+        "id": "hidden-preview-warm-window-key",
+        "type": "point",
+        "position": [
+          -5,
+          4.8000002,
+          -6.5999999
+        ],
+        "color": 16770500,
+        "intensity": 148,
+        "distance": 18
+      },
+      {
+        "id": "hidden-preview-neutral-room-fill",
+        "type": "point",
+        "position": [
+          -6,
+          5.5999999,
+          5
+        ],
+        "color": 16771793,
+        "intensity": 110,
+        "distance": 15
+      },
+      {
+        "id": "hidden-preview-front-soft-fill",
+        "type": "point",
+        "position": [
+          2,
+          5.1999998,
+          9
+        ],
+        "color": 16772310,
+        "intensity": 130,
+        "distance": 19
+      },
+      {
+        "id": "hidden-task-banner",
+        "type": "spot",
+        "position": [
+          -9.18,
+          4.28,
+          -3.82
+        ],
+        "target": [
+          -9.42,
+          0.92,
+          -3.77
+        ],
+        "color": 16773595,
+        "intensity": 86,
+        "distance": 6,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.63,
+        "penumbra": 0.55
+      },
+      {
+        "id": "hidden-task-peter",
+        "type": "spot",
+        "position": [
+          -6.36,
+          4.25,
+          4.55
+        ],
+        "target": [
+          -6.36,
+          0.98,
+          4.38
+        ],
+        "color": 16773595,
+        "intensity": 93,
+        "distance": 6.1,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.65,
+        "penumbra": 0.55
+      },
+      {
+        "id": "hidden-task-hawkeye",
+        "type": "spot",
+        "position": [
+          3.88,
+          4.18,
+          5.75
+        ],
+        "target": [
+          3.87,
+          0.94,
+          5.68
+        ],
+        "color": 16773595,
+        "intensity": 88,
+        "distance": 5.7,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.58,
+        "penumbra": 0.55
+      },
+      {
+        "id": "hidden-task-widow",
+        "type": "spot",
+        "position": [
+          7.82,
+          4.18,
+          4.35
+        ],
+        "target": [
+          7.82,
+          0.98,
+          4.3
+        ],
+        "color": 16773595,
+        "intensity": 88,
+        "distance": 5.8,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.59,
+        "penumbra": 0.55
+      },
+      {
+        "id": "hidden-task-reed",
+        "type": "spot",
+        "position": [
+          5.52,
+          4.23,
+          -3.43
+        ],
+        "target": [
+          5.55,
+          1,
+          -3.42
+        ],
+        "color": 16773595,
+        "intensity": 90,
+        "distance": 6,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.61,
+        "penumbra": 0.55
+      },
+      {
+        "id": "hidden-task-captain",
+        "type": "spot",
+        "position": [
+          -3.63,
+          4.28,
+          -4.96
+        ],
+        "target": [
+          -3.76,
+          0.94,
+          -4.91
+        ],
+        "color": 16773595,
+        "intensity": 92,
+        "distance": 6.1,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.67,
+        "penumbra": 0.55
+      },
+      {
+        "id": "central-cyan-spill",
+        "type": "point",
+        "position": [
+          0,
+          1.01,
+          0
+        ],
+        "color": 5552639,
+        "intensity": 5.5,
+        "distance": 3
+      },
+      {
+        "id": "actual-left-wall-source-1",
+        "type": "spot",
+        "position": [
+          -11.44,
+          4.2,
+          0.06000000000000005
+        ],
+        "color": 16771275,
+        "intensity": 96,
+        "distance": 5.3,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          -11.95,
+          0.45,
+          0.06000000000000005
+        ],
+        "angle": 0.6,
+        "penumbra": 0.63
+      },
+      {
+        "id": "actual-left-wall-source-3",
+        "type": "spot",
+        "position": [
+          -11.44,
+          4.2,
+          -4.709999999999999
+        ],
+        "color": 16771275,
+        "intensity": 96,
+        "distance": 5.3,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          -11.95,
+          0.45,
+          -4.709999999999999
+        ],
+        "angle": 0.6,
+        "penumbra": 0.63
+      },
+      {
+        "id": "actual-left-wall-source-5",
+        "type": "spot",
+        "position": [
+          -11.44,
+          4.2,
+          4.159999847412109
+        ],
+        "color": 16771275,
+        "intensity": 104,
+        "distance": 5.3,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          -11.95,
+          0.45,
+          4.159999847412109
+        ],
+        "angle": 0.6,
+        "penumbra": 0.63
+      },
+      {
+        "id": "display-bay-01-local-top",
+        "type": "spot",
+        "position": [
+          10.74,
+          3.014,
+          -5.67
+        ],
+        "color": 15333119,
+        "intensity": 20,
+        "distance": 3.05,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          11,
+          1.25,
+          -5.67
+        ],
+        "angle": 0.5,
+        "penumbra": 0.42
+      },
+      {
+        "id": "display-bay-02-local-top",
+        "type": "spot",
+        "position": [
+          10.74,
+          3.014,
+          -4.21
+        ],
+        "color": 15333119,
+        "intensity": 20,
+        "distance": 3.05,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          11,
+          1.25,
+          -4.21
+        ],
+        "angle": 0.5,
+        "penumbra": 0.42
+      },
+      {
+        "id": "display-bay-03-local-top",
+        "type": "spot",
+        "position": [
+          10.74,
+          3.014,
+          -2.75
+        ],
+        "color": 15333119,
+        "intensity": 20,
+        "distance": 3.05,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          11,
+          1.25,
+          -2.75
+        ],
+        "angle": 0.5,
+        "penumbra": 0.42
+      },
+      {
+        "id": "display-bay-05-local-top",
+        "type": "spot",
+        "position": [
+          10.74,
+          3.014,
+          0.17
+        ],
+        "color": 15333119,
+        "intensity": 20,
+        "distance": 3.05,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          11,
+          1.25,
+          0.17
+        ],
+        "angle": 0.5,
+        "penumbra": 0.42
+      },
+      {
+        "id": "display-bay-06-local-top",
+        "type": "spot",
+        "position": [
+          10.74,
+          3.014,
+          1.63
+        ],
+        "color": 15333119,
+        "intensity": 20,
+        "distance": 3.05,
+        "decay": 2,
+        "castShadow": false,
+        "target": [
+          11,
+          1.25,
+          1.63
+        ],
+        "angle": 0.5,
+        "penumbra": 0.42
+      },
+      {
+        "id": "hidden-task-jarvis",
+        "type": "spot",
+        "position": [
+          0,
+          4.45,
+          0.15
+        ],
+        "target": [
+          0,
+          0.68,
+          0
+        ],
+        "color": 15136511,
+        "intensity": 48,
+        "distance": 5.7,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.57,
+        "penumbra": 0.65
+      },
+      {
+        "id": "gallery-front-ceiling-1",
+        "type": "spot",
+        "position": [
+          8.85,
+          4.4,
+          -5
+        ],
+        "target": [
+          10.2,
+          0.9,
+          -5
+        ],
+        "color": 15923199,
+        "intensity": 36,
+        "distance": 5.2,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.45,
+        "penumbra": 0.6
+      },
+      {
+        "id": "gallery-front-ceiling-2",
+        "type": "spot",
+        "position": [
+          8.85,
+          4.4,
+          -2.05
+        ],
+        "target": [
+          10.2,
+          0.9,
+          -2.05
+        ],
+        "color": 15923199,
+        "intensity": 36,
+        "distance": 5.2,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.45,
+        "penumbra": 0.6
+      },
+      {
+        "id": "gallery-front-ceiling-3",
+        "type": "spot",
+        "position": [
+          8.85,
+          4.4,
+          0.9
+        ],
+        "target": [
+          10.2,
+          0.9,
+          0.9
+        ],
+        "color": 15923199,
+        "intensity": 36,
+        "distance": 5.2,
+        "decay": 2,
+        "castShadow": false,
+        "angle": 0.45,
+        "penumbra": 0.6
+      }
+    ]
+  },
+  "liteVariants": {
+    "twilight": [
+      {
+        "url": "/assets/lite-desktop.49c1dec01ac8492d.webp",
+        "sha256": "49c1dec01ac8492d35d49c2121d39ff53bdc94a3680e893d4e0bea51c74e7ce8",
+        "bytes": 4039586,
+        "mime": "image/webp",
+        "width": 4096,
+        "height": 2541,
+        "anchors": {
+          "jarvis": {
+            "x": 0.4979492391343216,
+            "y": 0.492662574437923,
+            "status_x": 0.49789094206742524,
+            "status_y": 0.4429333761451227,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_jarvis"
+          },
+          "banner": {
+            "x": 0.31075824023205467,
+            "y": 0.44683284091355596,
+            "status_x": 0.3103787959111396,
+            "status_y": 0.44323334697678796,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_banner"
+          },
+          "peter": {
+            "x": 0.2922449056960361,
+            "y": 0.5887707806256868,
+            "status_x": 0.2915843446194395,
+            "status_y": 0.5835142252285618,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_peter"
+          },
+          "hawkeye": {
+            "x": 0.6341292995277513,
+            "y": 0.6320159767081243,
+            "status_x": 0.6345919250316545,
+            "status_y": 0.6264628756962148,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_hawkeye"
+          },
+          "widow": {
+            "x": 0.7068826008058913,
+            "y": 0.5602186378485478,
+            "status_x": 0.7074923340812139,
+            "status_y": 0.5552619461212666,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_widow"
+          },
+          "reed": {
+            "x": 0.6018342612324894,
+            "y": 0.4563036553684893,
+            "status_x": 0.6020305447303063,
+            "status_y": 0.45286171492561084,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_reed"
+          },
+          "captain": {
+            "x": 0.45380906971988666,
+            "y": 0.44217259480871557,
+            "status_x": 0.4537255429625954,
+            "status_y": 0.43891793664332934,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_captain"
+          }
+        },
+        "id": "desktop",
+        "minAspect": 1.2,
+        "maxAspect": 2.6,
+        "core": {
+          "x": 0.12809617200552048,
+          "y": 0.1900069627342355,
+          "w": 0.743807655988959,
+          "h": 0.619986074531529
+        }
+      },
+      {
+        "url": "/assets/lite-mid.8e57e5d993932137.webp",
+        "sha256": "8e57e5d993932137582b13ee589c8d8b68d4dddba7c30c304a4be622d69fb1d2",
+        "bytes": 4390404,
+        "mime": "image/webp",
+        "width": 3072,
+        "height": 4096,
+        "anchors": {
+          "jarvis": {
+            "x": 0.49724288819943413,
+            "y": 0.49541024985082704,
+            "status_x": 0.49716451166428155,
+            "status_y": 0.4643033454806759,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_jarvis"
+          },
+          "banner": {
+            "x": 0.24557702082760707,
+            "y": 0.466742561913087,
+            "status_x": 0.24506688313561126,
+            "status_y": 0.4644909850223292,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_banner"
+          },
+          "peter": {
+            "x": 0.22068707194505172,
+            "y": 0.5555284275352312,
+            "status_x": 0.2197989914429515,
+            "status_y": 0.5522403156881024,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_peter"
+          },
+          "hawkeye": {
+            "x": 0.680327936191265,
+            "y": 0.5825794202153117,
+            "status_x": 0.6809499054600379,
+            "status_y": 0.5791058113885982,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_hawkeye"
+          },
+          "widow": {
+            "x": 0.7781399184858111,
+            "y": 0.5376683210902826,
+            "status_x": 0.778959664384382,
+            "status_y": 0.5345677817523062,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_widow"
+          },
+          "reed": {
+            "x": 0.636909401795672,
+            "y": 0.4726668021918552,
+            "status_x": 0.6371732919240358,
+            "status_y": 0.4705137791011958,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_reed"
+          },
+          "captain": {
+            "x": 0.4378993616048515,
+            "y": 0.46382745700688893,
+            "status_x": 0.43778706542637214,
+            "status_y": 0.46179158384215185,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_captain"
+          }
+        },
+        "id": "mid",
+        "minAspect": 0.75,
+        "maxAspect": 1.2,
+        "core": {
+          "x": 0.0,
+          "y": 0.30609130859375,
+          "w": 1.0,
+          "h": 0.3878173828125
+        }
+      },
+      {
+        "url": "/assets/lite-portrait.b708ab240476d822.webp",
+        "sha256": "b708ab240476d8220a4e2672e570700bbb558053433209f84e563bde2cccbf48",
+        "bytes": 2142562,
+        "mime": "image/webp",
+        "width": 1638,
+        "height": 4096,
+        "anchors": {
+          "jarvis": {
+            "x": 0.49724288819943413,
+            "y": 0.49755273087749174,
+            "status_x": 0.49716451166428155,
+            "status_y": 0.48096643225825103,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_jarvis"
+          },
+          "banner": {
+            "x": 0.24557702082760702,
+            "y": 0.48226703008256394,
+            "status_x": 0.24506688313561115,
+            "status_y": 0.4810664822482341,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_banner"
+          },
+          "peter": {
+            "x": 0.2206870719450516,
+            "y": 0.5296079310881213,
+            "status_x": 0.2197989914429514,
+            "status_y": 0.5278546995758827,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_peter"
+          },
+          "hawkeye": {
+            "x": 0.680327936191265,
+            "y": 0.5440316049194924,
+            "status_x": 0.6809499054600379,
+            "status_y": 0.5421794658380612,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_hawkeye"
+          },
+          "widow": {
+            "x": 0.7781399184858112,
+            "y": 0.5200848665188421,
+            "status_x": 0.7789596643843821,
+            "status_y": 0.5184316492546477,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_widow"
+          },
+          "reed": {
+            "x": 0.6369094017956721,
+            "y": 0.48542585351245404,
+            "status_x": 0.6371732919240358,
+            "status_y": 0.4842778548723173,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_reed"
+          },
+          "captain": {
+            "x": 0.4378993616048515,
+            "y": 0.4807126870368763,
+            "status_x": 0.43778706542637214,
+            "status_y": 0.47962715310333487,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_captain"
+          }
+        },
+        "id": "portrait",
+        "minAspect": 0.4,
+        "maxAspect": 0.75,
+        "core": {
+          "x": 0.0,
+          "y": 0.39660727977752686,
+          "w": 1.0,
+          "h": 0.2067854404449463
+        }
+      }
+    ],
+    "day": [
+      {
+        "url": "/assets/lite-day-desktop.fc73c0c8c5bdcb5f.webp",
+        "sha256": "fc73c0c8c5bdcb5fc323ece6dc95c076ad4e1bfd496d91ad85c0e5a44caa5837",
+        "bytes": 3950210,
+        "mime": "image/webp",
+        "width": 4096,
+        "height": 2541,
+        "anchors": {
+          "jarvis": {
+            "x": 0.4979492391343216,
+            "y": 0.492662574437923,
+            "status_x": 0.49789094206742524,
+            "status_y": 0.4429333761451227,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_jarvis"
+          },
+          "banner": {
+            "x": 0.31075824023205467,
+            "y": 0.44683284091355596,
+            "status_x": 0.3103787959111396,
+            "status_y": 0.44323334697678796,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_banner"
+          },
+          "peter": {
+            "x": 0.2922449056960361,
+            "y": 0.5887707806256868,
+            "status_x": 0.2915843446194395,
+            "status_y": 0.5835142252285618,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_peter"
+          },
+          "hawkeye": {
+            "x": 0.6341292995277513,
+            "y": 0.6320159767081243,
+            "status_x": 0.6345919250316545,
+            "status_y": 0.6264628756962148,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_hawkeye"
+          },
+          "widow": {
+            "x": 0.7068826008058913,
+            "y": 0.5602186378485478,
+            "status_x": 0.7074923340812139,
+            "status_y": 0.5552619461212666,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_widow"
+          },
+          "reed": {
+            "x": 0.6018342612324894,
+            "y": 0.4563036553684893,
+            "status_x": 0.6020305447303063,
+            "status_y": 0.45286171492561084,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_reed"
+          },
+          "captain": {
+            "x": 0.45380906971988666,
+            "y": 0.44217259480871557,
+            "status_x": 0.4537255429625954,
+            "status_y": 0.43891793664332934,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_captain"
+          }
+        },
+        "id": "desktop",
+        "minAspect": 1.2,
+        "maxAspect": 2.6,
+        "core": {
+          "x": 0.12809617200552048,
+          "y": 0.1900069627342355,
+          "w": 0.743807655988959,
+          "h": 0.619986074531529
+        }
+      },
+      {
+        "url": "/assets/lite-day-mid.84abca059fb4803f.webp",
+        "sha256": "84abca059fb4803fc64a368e068375f9a64a205a059a07d97f67f9a73e87ae69",
+        "bytes": 3765068,
+        "mime": "image/webp",
+        "width": 3072,
+        "height": 4096,
+        "anchors": {
+          "jarvis": {
+            "x": 0.49724288819943413,
+            "y": 0.49541024985082704,
+            "status_x": 0.49716451166428155,
+            "status_y": 0.4643033454806759,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_jarvis"
+          },
+          "banner": {
+            "x": 0.24557702082760707,
+            "y": 0.466742561913087,
+            "status_x": 0.24506688313561126,
+            "status_y": 0.4644909850223292,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_banner"
+          },
+          "peter": {
+            "x": 0.22068707194505172,
+            "y": 0.5555284275352312,
+            "status_x": 0.2197989914429515,
+            "status_y": 0.5522403156881024,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_peter"
+          },
+          "hawkeye": {
+            "x": 0.680327936191265,
+            "y": 0.5825794202153117,
+            "status_x": 0.6809499054600379,
+            "status_y": 0.5791058113885982,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_hawkeye"
+          },
+          "widow": {
+            "x": 0.7781399184858111,
+            "y": 0.5376683210902826,
+            "status_x": 0.778959664384382,
+            "status_y": 0.5345677817523062,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_widow"
+          },
+          "reed": {
+            "x": 0.636909401795672,
+            "y": 0.4726668021918552,
+            "status_x": 0.6371732919240358,
+            "status_y": 0.4705137791011958,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_reed"
+          },
+          "captain": {
+            "x": 0.4378993616048515,
+            "y": 0.46382745700688893,
+            "status_x": 0.43778706542637214,
+            "status_y": 0.46179158384215185,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_captain"
+          }
+        },
+        "id": "mid",
+        "minAspect": 0.75,
+        "maxAspect": 1.2,
+        "core": {
+          "x": 0.0,
+          "y": 0.30609130859375,
+          "w": 1.0,
+          "h": 0.3878173828125
+        }
+      },
+      {
+        "url": "/assets/lite-day-portrait.9a0732e7cc542ccc.webp",
+        "sha256": "9a0732e7cc542ccc3d4c1a40b37ac229cd9e927cfede965d647d49e0f4309c20",
+        "bytes": 2151238,
+        "mime": "image/webp",
+        "width": 1638,
+        "height": 4096,
+        "anchors": {
+          "jarvis": {
+            "x": 0.49724288819943413,
+            "y": 0.49755273087749174,
+            "status_x": 0.49716451166428155,
+            "status_y": 0.48096643225825103,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_jarvis"
+          },
+          "banner": {
+            "x": 0.24557702082760702,
+            "y": 0.48226703008256394,
+            "status_x": 0.24506688313561115,
+            "status_y": 0.4810664822482341,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_banner"
+          },
+          "peter": {
+            "x": 0.2206870719450516,
+            "y": 0.5296079310881213,
+            "status_x": 0.2197989914429514,
+            "status_y": 0.5278546995758827,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_peter"
+          },
+          "hawkeye": {
+            "x": 0.680327936191265,
+            "y": 0.5440316049194924,
+            "status_x": 0.6809499054600379,
+            "status_y": 0.5421794658380612,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_hawkeye"
+          },
+          "widow": {
+            "x": 0.7781399184858112,
+            "y": 0.5200848665188421,
+            "status_x": 0.7789596643843821,
+            "status_y": 0.5184316492546477,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_widow"
+          },
+          "reed": {
+            "x": 0.6369094017956721,
+            "y": 0.48542585351245404,
+            "status_x": 0.6371732919240358,
+            "status_y": 0.4842778548723173,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_reed"
+          },
+          "captain": {
+            "x": 0.4378993616048515,
+            "y": 0.4807126870368763,
+            "status_x": 0.43778706542637214,
+            "status_y": 0.47962715310333487,
+            "visible": true,
+            "occluded": false,
+            "roleNode": "role_captain"
+          }
+        },
+        "id": "portrait",
+        "minAspect": 0.4,
+        "maxAspect": 0.75,
+        "core": {
+          "x": 0.0,
+          "y": 0.39660727977752686,
+          "w": 1.0,
+          "h": 0.2067854404449463
+        }
+      }
+    ]
+  }
+}

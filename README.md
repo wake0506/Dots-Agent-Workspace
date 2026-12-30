@@ -6,7 +6,7 @@
 
 ## 总部展示
 
-总部全景与展开的侧边栏将在取得可合法公开展示的场景素材后提供真实界面截图。当前公开源代码不含未确认再分发许可的三维角色或渲染图，不使用个人工作空间截图替代。
+本发行候选提供原有总部场景资源与可配置的个人工作空间。总部全景与展开侧栏的真实空白工作空间截图待完成浏览器验收后补充；不会使用包含真实个人信息的工作空间截图。
 
 ## 快速开始
 
@@ -103,15 +103,13 @@ node --input-type=module -e "import {readFileSync} from 'node:fs'; const c=JSON.
 
 ## 三维总部、轻量图与资产
 
-代码、项目布局与第三方素材的使用权是不同的。此可复用源代码包**不包含未经明确授权再分发的角色模型、图片、纹理或原用户的私人资源**；空资源状态不代表已加载原场景。
+代码、项目布局与第三方素材的权利彼此独立。本发行候选附带原项目现有的完整场景资源集，共 13 个文件，默认 `sceneManifest` 为 `frontend/scene-manifest.json`，`assetDirectory` 为 `assets/`。用户首次设置自己的身份后，不需要再手工下载场景文件；启动时服务会核对场景文件的内容哈希和大小。三维与轻量图能否实际显示取决于浏览器、设备能力及文件完整性。
 
-默认配置 `sceneManifest` 为空，不加载任何三维或轻量资源。公开仓库没有原场景清单、布局参数、模型、渲染图或查看器固定哈希。普通工作台和角色任务功能可独立使用。
+场景、静态渲染、第三方角色造型等不纳入本项目原创代码的 MIT 许可；部分素材的原作者及再分发权尚未核实。请先阅读 [第三方素材与许可说明](THIRD_PARTY_ASSETS.md)，使用者应在符合权利要求的情况下使用、复制或再发布。不得将公开仓库可下载等同于取得所有素材的商用或再分发许可。
 
-如需加载你自行制作或合法取得的完整独立场景包，将文件放入 `assetDirectory`（默认 `assets/`），在本地配置 `sceneManifest` 中指定该场景包自身的清单路径。启动前核对所有资源许可，尤其查看器 JavaScript 会在当前本地工作台内执行，**只允许信任且经审核的代码**。清单的资源描述需包含 `url`、`bytes`、`sha256`、`mime`，文件名为带内容哈希的同源 `/assets/<filename>`。界面适配入口详见 `frontend/client.js` 和 `local/scene-pack.mjs`：清单需提供自有三维世界、昼夜轻量图、天气所需图像、角色投影定义与兼容的 `StarkSceneController` 查看器。具体坐标、模型节点、摄像机及尺寸由使用者自主设计，仓库不提供默认布局。文件完整性校验通过不代表已验证可渲染，须另行在实际浏览器验收。
+如希望不使用附带场景，可将 `sceneManifest` 设为空字符串，普通工作台和角色任务功能仍独立运行。使用自制或合法取得的场景包时，将文件放入 `assetDirectory` 指定目录，并令 `sceneManifest` 指向该场景包自身的清单；默认资源可完整保留。请注意查看器 JavaScript 会在当前本地工作台内执行，**只允许信任且经审核的代码**。清单需提供同源 `/assets/<filename>` 资源描述、`bytes`、`sha256`、`mime`、三维模型、轻量图、天气所需图像、角色投影定义与兼容的 `StarkSceneController` 查看器，参考 `frontend/client.js` 和 `local/scene-pack.mjs`。
 
-`GET /api/local/status` 返回 `sceneReady`、`sceneState`（`not_configured`、`manifest_missing`、`manifest_invalid`、`assets_missing` 或 `verified_files`）和缺失资源信息。未配置或验证失败时不发布场景文件，普通工作台正常使用；不可用图像不得冒充原场景。
-
-对外发布前，分别检查代码许可证、字体、三维模型、角色造型、商标和渲染图像权利。如果某项来源或许可无法确认，不要将它放进公开仓库。没有明示许可证的文件也不能被假定为开放授权。
+`GET /api/local/status` 返回 `sceneReady`、`sceneState`（`not_configured`、`manifest_missing`、`manifest_invalid`、`assets_missing` 或 `verified_files`）和缺失资源信息。未配置或验证失败时不发布场景文件，普通工作台正常使用；文件完整性校验通过不代表已验证可渲染。必须实际打开页面确认视觉效果，不能宣称百分之百复刻，尤其轻量图为已保留的静态图版本，未承诺同步至全部三维细节。
 
 ## 安全原则
 
@@ -140,4 +138,4 @@ Version 1.0 focuses on the Dot coordinator and six configurable subagent roles. 
 
 ## 许可证 / License
 
-原创代码采用 [MIT License](LICENSE)。第三方字体、库、角色名称、商标、三维模型、纹理和渲染素材不因本许可证而获得再分发授权；各自适用其原有许可。当前源码包不附带未确认授权的三维素材。
+原创代码采用 [MIT License](LICENSE)。第三方字体、库、角色名称、商标、三维模型、纹理和渲染素材不因本许可证而获得再分发授权；各自适用其原有许可。本仓库的场景/渲染资源适用 [第三方素材与许可说明](THIRD_PARTY_ASSETS.md)，不属于 MIT 授权范围。部分素材原作者及授权未核实。

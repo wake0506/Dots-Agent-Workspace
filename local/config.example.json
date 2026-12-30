@@ -34,5 +34,5 @@
   "chatUrl": "",
   "port": 4173,
   "assetDirectory": "assets",
-  "sceneManifest": ""
+  "sceneManifest": "frontend/scene-manifest.json"
 }

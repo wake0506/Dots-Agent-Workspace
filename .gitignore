@@ -1,7 +1,7 @@
 local/config.json
 local/data/
 local/*.sqlite*
-assets/
+assets/custom/
 .env
 .env.*
 node_modules/
