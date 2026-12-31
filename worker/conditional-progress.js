@@ -6,8 +6,9 @@ const error=(code,status)=>new Response(JSON.stringify({error:code}),{status,hea
 const roleKeys=['jarvis','captain','peter','banner','hawkeye','widow','reed'];
 const hasActiveGoal=t=>['in_progress','upcoming','needs_attention'].includes(t.state);
 async function readProjectedSnapshot(env,owner,room,now){
+ const grouped=env.STARK_TASK_PROJECTS_ENABLED==='1';
  const B=env.DB,[taskRows,eventRows,syncRows,workRows]=await B.batch([
-  B.prepare('SELECT id,title,state,summary,updated_at,link FROM tasks ORDER BY updated_at DESC,id DESC'),
+  grouped?B.prepare('SELECT t.id,t.title,t.state,t.summary,t.updated_at,t.link,p.project_id FROM tasks t LEFT JOIN task_project_assignments p ON p.task_id=t.id AND p.owner_id=? AND p.source_room_key=? ORDER BY t.updated_at DESC,t.id DESC').bind(owner,room):B.prepare('SELECT id,title,state,summary,updated_at,link FROM tasks ORDER BY updated_at DESC,id DESC'),
   B.prepare('SELECT id,task_id,occurred_at,kind,title,detail,link FROM events ORDER BY occurred_at DESC,id DESC LIMIT 400'),
   B.prepare("SELECT value FROM metadata WHERE key='synced_at'"),
   B.prepare("SELECT task_id,role_key,state,observed_at,valid_until FROM role_work WHERE owner_id=? AND source_room_key=? AND task_id IS NOT NULL AND state IN ('working','waiting','error') ORDER BY task_id,role_key,id").bind(owner,room)
@@ -30,11 +31,11 @@ async function readProjectedSnapshot(env,owner,room,now){
   const status=actors.some(r=>r.working_until)?'working':actors.some(r=>r.waiting_until)?'waiting':actors.some(r=>r.error)?'error':p.has_unverified?'unknown':'none';
   return {...t,execution:{status,...p}};
  });
- return {tasks,events:eventRows.results||[],synced_at:syncRows.results?.[0]?.value||null,task_execution_contract:1};
+ return {tasks,events:eventRows.results||[],synced_at:syncRows.results?.[0]?.value||null,task_execution_contract:1,...(grouped?{task_project_contract:1}:{})};
 }
 export async function conditionalProgressRoute(req,env,legacy){
  if(req.method!=='GET'||new URL(req.url).pathname!=='/api/snapshot'||req.headers.get('X-STARK-SNAPSHOT-VALIDATOR')!=='1')return null;
- const wantsExecution=req.headers.get('X-STARK-TASK-EXECUTION')==='1'&&['v17','v18'].includes(env.STARK_SCENE_GENERATION)&&env.STARK_ROLE_WORK_ENABLED==='1'&&['SCENE_V11_STAGE','SCENE_V12_STAGE','SCENE_V13_STAGE','SCENE_V14_STAGE','SCENE_V15_STAGE','SCENE_V16_STAGE','SCENE_V17_STAGE'].every(k=>env[k]!=='1');
+ const wantsExecution=req.headers.get('X-STARK-TASK-EXECUTION')==='1'&&['v17','v18','v19'].includes(env.STARK_SCENE_GENERATION)&&env.STARK_ROLE_WORK_ENABLED==='1'&&['SCENE_V11_STAGE','SCENE_V12_STAGE','SCENE_V13_STAGE','SCENE_V14_STAGE','SCENE_V15_STAGE','SCENE_V16_STAGE','SCENE_V17_STAGE'].every(k=>env[k]!=='1');
  if(env.STARK_PROGRESS_CONDITIONAL!=='1'&&!wantsExecution)return null;
  if(env.STARK_RELEASE_UI!=='1'||['SCENE_STAGE_ENABLED','SCENE_UPGRADE_STAGE','SCENE_V9_STAGE','SCENE_V10_STAGE'].some(k=>env[k]==='1'))return null;
  const owner=env.REPORTS_OWNER_USER_ID,room=env.REPORTS_ROOM_KEY,id=req.headers.get('oai-authenticated-user-id');

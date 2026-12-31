@@ -14,7 +14,7 @@ export function loadScenePack(manifestPath,assetDirectory){
   const manifestText=readFileSync(manifestPath,'utf8'),m=JSON.parse(manifestText);
   const variants=Object.values(m.liteVariants||{});
   if(!variants.every(Array.isArray))throw Error('Invalid image variants');
-  const specs=['interior','surround','window','viewer','lite','liteDay'].map(k=>m[k]).concat(m.weather?.day?.sky, ...variants);
+  const specs=['interior','surround','window','viewer','lite','liteDay'].map(k=>m[k]).concat(m.weather?.day?.sky?[m.weather.day.sky]:[], ...variants);
   if(!m||specs.length>100||specs.some(s=>!s||typeof s!=='object'))throw Error('Incomplete scene manifest');
   const registry=[],seen=new Map(),objects=new Map(),missing=[];
   let bytesTotal=0;

@@ -34,5 +34,13 @@
   "chatUrl": "",
   "port": 4173,
   "assetDirectory": "assets",
-  "sceneManifest": "frontend/scene-manifest.json"
+  "sceneManifest": "",
+  "projects": {
+    "project-1": "Project 1",
+    "project-2": "Project 2",
+    "project-3": "Project 3",
+    "project-4": "Project 4"
+  },
+  "externalPeerEnabled": false,
+  "compressedTransfer": false
 }

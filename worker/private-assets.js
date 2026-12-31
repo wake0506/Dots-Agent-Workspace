@@ -59,6 +59,13 @@ async function stagePut(req,env,a){
 }
 async function assetRead(req,env,a){
  if(!env.BUCKET)return response({error:'ASSETS_NOT_CONFIGURED'},503);
+ // A cold unconditional GET can verify R2ObjectBody metadata from the same
+ // response as its stream. Never alter conditional/range/HEAD semantics.
+ if(env.STARK_ASSET_FAST_GET==='1'&&req.method==='GET'&&!req.headers.has('range')&&!req.headers.has('if-none-match')&&!req.headers.has('if-range')){
+  const obj=await env.BUCKET.get(key(a));
+  if(!good(obj,a)||!obj.body){try{await obj?.body?.cancel()}catch{}return response({error:'ASSET_UNAVAILABLE'},503);}
+  return new Response(obj.body,{headers:{...h,'cache-control':'private, no-cache','content-type':a.mime,'accept-ranges':'bytes','etag':etag(a),'content-length':String(a.bytes)}});
+ }
  const meta=await env.BUCKET.head(key(a));if(!good(meta,a))return response({error:'ASSET_UNAVAILABLE'},503);
  const requested=range(req.headers.get('range'),a.bytes);const headers={...h,'cache-control':'private, no-cache','content-type':a.mime,'accept-ranges':'bytes','etag':etag(a),'content-length':String(a.bytes)};
  if(requested===false){headers['content-range']='bytes */'+a.bytes;delete headers['content-length'];return new Response(null,{status:416,headers});}

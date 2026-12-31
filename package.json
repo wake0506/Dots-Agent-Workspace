@@ -1,6 +1,6 @@
 {
   "name": "stark-office",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,6 +10,7 @@
     "setup": "node local/setup.mjs",
     "start": "node local/server.mjs",
     "test": "node --test local/*.test.mjs",
-    "agent": "node local/agent-client.mjs"
+    "agent": "node local/agent-client.mjs",
+    "scene:demo": "node local/create-neutral-scene.mjs"
   }
 }

@@ -17,8 +17,8 @@ function auth(req,env){const {owner,sceneOwner,room,identity:id}=resolveWorkspac
 const currentCondition=(B,id)=>B.prepare("SELECT id AS task_id,title,summary,updated_at FROM tasks WHERE id=? AND state='needs_attention'").bind(id);
 // In v14 a condition is informational until explicitly acknowledged by the
 // authenticated owner. Reading it never executes a task or resolves feedback.
-const acknowledgementEnabled=env=>['v14','v15','v16','v17','v18'].includes(env.STARK_SCENE_GENERATION)&&env.STARK_RELEASE_UI==='1'&&env.SCENE_STAGE_ENABLED!=='1'&&(env.STARK_SCENE_GENERATION==='v14'?env.SCENE_V14_STAGE!=='1':env.STARK_SCENE_GENERATION==='v15'?env.SCENE_V15_STAGE!=='1':env.STARK_SCENE_GENERATION==='v16'?env.SCENE_V16_STAGE!=='1':env.SCENE_V17_STAGE!=='1');
-const bulkEnabled=env=>acknowledgementEnabled(env)&&['v15','v16','v17','v18'].includes(env.STARK_SCENE_GENERATION);
+const acknowledgementEnabled=env=>['v14','v15','v16','v17','v18','v19'].includes(env.STARK_SCENE_GENERATION)&&env.STARK_RELEASE_UI==='1'&&env.SCENE_STAGE_ENABLED!=='1'&&(env.STARK_SCENE_GENERATION==='v14'?env.SCENE_V14_STAGE!=='1':env.STARK_SCENE_GENERATION==='v15'?env.SCENE_V15_STAGE!=='1':env.STARK_SCENE_GENERATION==='v16'?env.SCENE_V16_STAGE!=='1':env.SCENE_V17_STAGE!=='1');
+const bulkEnabled=env=>acknowledgementEnabled(env)&&['v15','v16','v17','v18','v19'].includes(env.STARK_SCENE_GENERATION);
 const reviewReadPrefix=async(owner,room)=>'stark-review-seen-v1:'+(await digest([owner,room]))+':';
 const reviewReadRevision=(id,requestHash)=>digest([id,requestHash]);
 const ackPrefix=async(owner,room)=>'stark-attention-ack-v1:'+(await digest([owner,room]))+':';

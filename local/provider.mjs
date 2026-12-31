@@ -20,8 +20,12 @@ export function validateConfig(c){
  if(!/^[a-f0-9]{64}$/.test(c.agentToken||''))throw Error('Invalid agent token');
  if(!Number.isInteger(c.port)||c.port<1024||c.port>65535)throw Error('Invalid port');
  if(!c.roles||!roleKeys.every(k=>typeof c.roles[k]?.name==='string'&&c.roles[k].name.trim()&&c.roles[k].name.length<=100&&typeof c.roles[k].job==='string'&&c.roles[k].job.length<=100))throw Error('Invalid role configuration');
+ if(c.projects===undefined)c.projects=Object.fromEntries(Array.from({length:4},(_,i)=>['project-'+(i+1),'Project '+(i+1)]));
+ if(!c.projects||!Array.from({length:4},(_,i)=>c.projects['project-'+(i+1)]).every(x=>typeof x==='string'&&x.trim()&&x.length<=100))throw Error('Invalid project labels');
+ if(c.compressedTransfer!==undefined&&typeof c.compressedTransfer!=='boolean')throw Error('Invalid compressed transport setting');
+ if(c.externalPeerEnabled!==undefined&&typeof c.externalPeerEnabled!=='boolean')throw Error('Invalid external peer setting');
  return c;
 }
 export function publicInstallation(c,sceneReady){
- return {displayName:c.displayName,workspaceName:c.workspaceName,roles:Object.fromEntries(roleKeys.map(k=>[k,{name:c.roles[k].name,job:c.roles[k].job}])),sceneReady};
+ return {displayName:c.displayName,workspaceName:c.workspaceName,roles:Object.fromEntries(roleKeys.map(k=>[k,{name:c.roles[k].name,job:c.roles[k].job}])),projects:c.projects,sceneReady};
 }

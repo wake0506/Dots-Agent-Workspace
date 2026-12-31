@@ -5,8 +5,8 @@ import {FIXED_ROLES} from './reports.js';
 
 export const workspaceProvider = Object.freeze({
  key:'local-loopback',
- identity:'trusted-local-gateway',
- taskLedger:'local-sqlite',
+ identity:'trusted-host-principal',
+ taskLedger:'owner-private-existing-ledger',
  externalPeerTransport:false
 });
 

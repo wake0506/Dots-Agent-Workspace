@@ -113,7 +113,7 @@ async function normalizeWork(x,s,env,now){
  if(own(x,'completion_notice'))record.notice=normalizeCompletionNotice(x.completion_notice,x.role_key,x.state,task);
  return {...record,hash:await hash(record)};
 }
-async function syncWork(req,env,args){
+async function syncWork(req,env,args,fromTaskEvent=false){
  const s=scope(req,env);authorizeMcp(req,true);only(args,['updates','roster_checkpoint']);
  const updates=args.updates??[];
  if(!Array.isArray(updates)||updates.length>30||(!updates.length&&!args.roster_checkpoint))fail('INVALID_BATCH',422);
@@ -139,6 +139,7 @@ async function syncWork(req,env,args){
    else items.push({id:x.id,status:'duplicate'});
    continue
   }
+  if(!fromTaskEvent&&env.STARK_TASK_CHAT_ENABLED==='1'&&env.STARK_TASK_SYNC_ENABLED==='1'&&env.STARK_CHAT_BOUNDARY_REQUIRED!=='0'&&x.task&&x.role!=='jarvis')fail('USE_TASK_EVENT_FOR_ROLE_WORK',422);
   const prior=old.results?.[0],mapped=oldMap.results?.[0];
   if((x.assigned&&mapped&&mapped.role_key!==x.role)||prior&&(prior.role_key!==x.role||prior.task_id!==x.task||terminal(prior.state)||prior.observed_at>=x.observed)){
    items.push({id:x.id,status:'conflict'});continue;
@@ -370,7 +371,7 @@ async function requireEmptyNoticeBody(req){
 // One idempotent cutoff receipt per user click: no N requests and no new
 // notifications swallowed by a network retry. Approval decisions never change.
 async function readAllNotices(req,env,s,u){
- if(!['v14','v15','v16','v17','v18'].includes(env.STARK_SCENE_GENERATION)||(env.STARK_SCENE_GENERATION==='v14'?env.SCENE_V14_STAGE==='1':env.STARK_SCENE_GENERATION==='v15'?env.SCENE_V15_STAGE==='1':env.STARK_SCENE_GENERATION==='v16'?env.SCENE_V16_STAGE==='1':env.SCENE_V17_STAGE==='1'))fail('NOT_FOUND',404);
+ if(!['v14','v15','v16','v17','v18','v19'].includes(env.STARK_SCENE_GENERATION)||(env.STARK_SCENE_GENERATION==='v14'?env.SCENE_V14_STAGE==='1':env.STARK_SCENE_GENERATION==='v15'?env.SCENE_V15_STAGE==='1':env.STARK_SCENE_GENERATION==='v16'?env.SCENE_V16_STAGE==='1':env.SCENE_V17_STAGE==='1'))fail('NOT_FOUND',404);
  const now=new Date().toISOString();
  if(req.headers.get('origin')!==u.origin||u.search)fail('FORBIDDEN_ORIGIN',403);
  if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||'')||Number(req.headers.get('content-length')||0)>512)fail('INVALID_FIELDS',422);
@@ -426,18 +427,18 @@ const checkpointSchema=object({source_kind:{const:'confirmed_root_roster'},sourc
 const healthSchema=object({source_kind:{const:'user_reported_health'},source_room_key:string,source_message_id:string,entry_key:string,record_kind:{enum:healthKinds},title:string,summary:string,recorded_at:string,occurred_on:{type:['string','null']},verified_at:string,verified_from_user_message:{const:true},nutrition_estimate:object({energy_kcal:range,protein_g:range,carbohydrate_g:range,fat_g:range,estimate_note:string},['estimate_note'])},['source_kind','source_room_key','source_message_id','record_kind','title','summary','recorded_at','verified_at','verified_from_user_message']);
 export const roleTools=[
  {name:'read_roles',description:'Owner-private permanent logical roles, verified task assignments and observed workload status, actual nonterminal work contributions independent of canonical task ownership, and per-current-work confirmed execution model/effort when available; unknown/stale evidence is distinct from a confirmed error or offline condition (not permanent agent runtime).',inputSchema:object({})},
- {name:'sync_role_work',description:'Owner-private. Root records only actual confirmed role assignments or observed state updates. Stable work ID per job; never use old Activity status alone as live evidence. Closed records cannot reopen. Roster checkpoint explicitly confirms initialized, complete logical assignment coverage. Optional execution_config is for a current working observation only and must come from a confirmed dispatch/configuration; do not guess actual model or effort, and explicitly omit unavailable values. A newer observation without verified config defaults to clearing it; confirmed execution_config_unchanged=true preserves prior verified dispatch on the same still-working work ID only, retaining its original config observation time. New run/config must provide actual configuration or explicit unknown. Optional completion_notice must be an actually confirmed concise user-facing summary on a real nonterminal-to-complete transition; never backfill old history or quote internal agent messages. Jarvis only overall project completion. Never include health details here.',inputSchema:object({updates:{type:'array',maxItems:30,items:workSchema},roster_checkpoint:checkpointSchema})},
+ {name:'sync_role_work',description:'Owner-private. For task-linked delegated work use sync_task_events when Chat is active; retries of accepted ledger rows remain idempotent. Root records only actual confirmed role assignments or observed state updates. Stable work ID per job; never use old Activity status alone as live evidence. Closed records cannot reopen. Roster checkpoint explicitly confirms initialized, complete logical assignment coverage. Optional execution_config is for a current working observation only and must come from a confirmed dispatch/configuration; do not guess actual model or effort, and explicitly omit unavailable values. A newer observation without verified config defaults to clearing it; confirmed execution_config_unchanged=true preserves prior verified dispatch on the same still-working work ID only, retaining its original config observation time. New run/config must provide actual configuration or explicit unknown. Optional completion_notice must be an actually confirmed concise user-facing summary on a real nonterminal-to-complete transition; never backfill old history or quote internal agent messages. Jarvis only overall project completion. Never include health details here.',inputSchema:object({updates:{type:'array',maxItems:30,items:workSchema},roster_checkpoint:checkpointSchema})},
  {name:'sync_role_review_notice',description:'Owner-private. Associate an actual already recorded, currently pending explicit review with its verified issuing logical role. Never convert waiting, expired work, conditions or unsubmitted internal questions into approvals. Optional work_id must belong to that role and review task. No external send or decision.',inputSchema:object({review_id:{type:'string',pattern:'^[0-9a-f]{64}$'},role_key:{enum:keys},work_id:{type:['string','null']},source_room_key:string,source_ref:string,source_kind:{const:'confirmed_role_review'},confirmed_user_visible:{const:true}},['review_id','role_key','source_room_key','source_ref','source_kind','confirmed_user_visible'])},
  {name:'read_role_notices',description:'Read actual owner-private role notices, not Chat message deliveries. Unread default excludes resolved/expired approvals. all retains saved notices without inventing history.',inputSchema:object({status:{enum:['unread','all']},...page})},
  {name:'read_role_history',description:'Owner-private role work history, distinct from original activity and health logs. status closed optionally returns only completed/cancelled work; default all remains unchanged.',inputSchema:object({role_key:{enum:keys},status:{enum:['all','closed']},...page},['role_key'])},
  {name:'sync_health_records',description:'Owner-private Steve-only append of actual user-reported diet/exercise/health records with verified source message ID. Do not backfill unrelated history or include private URLs. Mark nutrition estimates explicitly. No global activity write.',inputSchema:object({records:{type:'array',minItems:1,maxItems:30,items:healthSchema}},['records'])},
  {name:'read_role_health',description:'Owner-private Steve-only user-reported health records; no other role/global history exposes these records.',inputSchema:object(page)}
 ];
-export async function invokeRoleTool(req,env,name,args={}){
+export async function invokeRoleTool(req,env,name,args={},fromTaskEvent=false){
  if(!roleTools.some(t=>t.name===name))return null;
  try{
   scope(req,env);authorizeMcp(req,false);let v;
-  if(name==='sync_role_work')v=await syncWork(req,env,args);
+  if(name==='sync_role_work')v=await syncWork(req,env,args,fromTaskEvent);
   else if(name==='sync_health_records')v=await syncHealth(req,env,args);
   else if(name==='sync_role_review_notice')v=await syncRoleReviewNotice(req,env,args);
   else if(name==='read_role_notices')v=await readRoleNotices(req,env,args);

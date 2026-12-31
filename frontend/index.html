@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>STARK OFFICE</title>
+<!doctype html><html lang="zh-CN" data-task-chat="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Agent Workspace</title>
 <style>:root{color-scheme:light;--page:#fff;--rail:#f8f8f9;--text:#202124;--secondary:#5f6369;--line:#e6e7e9;--surface:#f4f5f6;--selection:#eceeef;--green:#3c7155;--amber:#8b6338;--green-bg:#edf4ef;--green-border:#d4e2d7;--radius:8px;--panel-radius:16px;--s4:4px;--s8:8px;--s12:12px;--s16:16px;--s24:24px;--s32:32px;--sidebar:284px;--toolbar:64px;--max:1040px}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -186,6 +186,10 @@ details[open]>summary .disclose{transform:rotate(180deg)}
 .toolbar{flex:none}
 .scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
 .content{padding-bottom:40px;min-height:0}
+.health-archive-view{flex:1;min-height:0;min-width:0;overflow:auto}
+.health-archive-frame{display:block;width:100%;height:100%;border:0}
+.health-archive-state{max-width:640px;margin:20px auto;padding:0 16px;color:var(--secondary)}
+.health-archive-state button{margin-top:12px}
 body .shell.railHidden{grid-template-columns:minmax(0,1fr)}
 body .shell.railHidden .rail{display:none}
 body .shell.railHidden .mobile-toggle{display:grid}
@@ -1281,32 +1285,356 @@ body .shell.hqShell>.rail{
   border:0; background:none; box-shadow:none;
 }
 .hqView .hqDataPop .hqManualSync.hqControl:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+
+/* Three zoom controls share the bottom dock's optical centerline.
+   Narrow space scrolls only the existing role strip, not the zoom targets. */
+.hqView:not([data-mode="lite"]) .hqBottom {
+  align-items:center; justify-content:flex-end; column-gap:8px; container-type:inline-size;
+  container-name:hq-bottom-dock;
+}
+.hqView:not([data-mode="lite"]) .hqBottom .hqRoleList {
+  flex:0 1 870px; min-width:0; width:auto; overflow-x:auto;
+}
+.hqView:not([data-mode="lite"]) .hqBottom .hqControls {
+  position:static; inset:auto; flex:0 0 auto; align-self:center;
+}
+.hqView:not([data-mode="lite"]) .hqControls .hqControl {
+  flex:0 0 44px; width:44px; min-width:44px;
+}
+/* Retain the original centrally placed role strip on a wide dock. */
+@container hq-bottom-dock (min-width:1160px) {
+  .hqView:not([data-mode="lite"]) .hqBottom .hqRoleList {
+    flex:none; width:min(870px,calc(100% - 300px)); margin-inline:auto;
+  }
+  .hqView:not([data-mode="lite"]) .hqBottom .hqControls {
+    position:absolute; right:0; top:50%; bottom:auto; transform:translateY(-50%);
+  }
+}
+
+/* Keep the existing outer cards but flatten redundant record containers. */
+body .shell:not(.hqShell) .workflow-panel :is(.workflow-round,.workflow-package,.workflow-delivery,.workflow-approval){background:transparent;background-image:none;border:0;border-radius:0;box-shadow:none;padding:0;min-width:0}
+body .shell:not(.hqShell) .workflow-round{border-top:1px solid var(--workspace-edge);padding-top:6px}
+body .shell:not(.hqShell) :is(.workflow-round-body,.workflow-delivery-body){padding:8px 0 10px}
+body .shell:not(.hqShell) .workflow-round>summary,body .shell:not(.hqShell) .workflow-delivery>summary{padding-inline:0;min-height:44px;text-align:left}
+body .shell:not(.hqShell) .workflow-package{padding-block:12px;gap:6px}
+body .shell:not(.hqShell) .workflow-package+.workflow-package,body .shell:not(.hqShell) .workflow-delivery+.workflow-delivery,body .shell:not(.hqShell) .workflow-approval+.workflow-approval{border-top:1px solid var(--workspace-edge)}
+body .shell:not(.hqShell) .workflow-approval{padding-block:10px}
+body .shell:not(.hqShell) .workflow-dependency{border:0;border-left:2px solid #c7ad7a;background:transparent;border-radius:0;padding:5px 10px}
+body .shell:not(.hqShell) .workflow-round .workflow-delivery{border-top:1px solid var(--workspace-edge)}
+body .shell:not(.hqShell) .project-records .record-list .record{background:transparent;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid var(--workspace-edge)}
+body .shell:not(.hqShell) .project-records .record-list .record:last-child{border-bottom:0}
+body .shell:not(.hqShell) .review-block .review-detail{background:transparent;border:0;border-radius:0;box-shadow:none;padding-inline:0}
+/* In the role dialog, the section remains the only inner panel. Task rows are flat. */
+.hqView .hqRoleTaskSection .hqTask{border:0;background:transparent;box-shadow:none;min-height:44px;border-radius:8px;padding:9px 5px}
+.hqView .hqRoleTaskSection .hqTask+.hqTask{border-top:1px solid #8796a52e;border-top-left-radius:0;border-top-right-radius:0}
+.hqView .hqRoleTaskSection .hqTask[aria-selected=true]{background-color:rgba(255,255,255,.28)}
+.hqView .hqRoleTaskSection .hqTask:hover:not([aria-selected=true]){background-color:rgba(255,255,255,.16)}
+.hqView .hqRoleTaskSection .hqTask:focus-visible{outline:2px solid var(--hq-ink);outline-offset:-2px}
+.hqView .hqRoleTaskSection .hqInlineWorkMeta{align-items:center;min-width:0}
+.hqView .hqRoleTaskSection .hqInlineWorkMeta time{margin-inline-start:auto;text-align:right}
+@media(max-width:480px){.hqView .hqRoleTaskSection .hqInlineWorkMeta time{white-space:normal;overflow-wrap:anywhere;max-width:100%}.hqView .hqRoleTaskSection .hqTask{padding-inline:5px}.hqView .hqRoleTaskSection .hqWorkProjectLink{white-space:normal}}
+</style><style id="project-work-map">.wf-project-select{max-width:100%;min-width:min(18rem,100%);min-height:44px;font:inherit;color:var(--text);background:#fff;border:1px solid var(--workspace-edge);border-radius:10px;padding:7px 10px}.wf-map-origin{align-self:flex-start}.wf-map-tree{padding-inline-start:16px}.wf-map-work{position:relative;border-bottom:1px solid var(--workspace-edge)}.wf-map-work:before,.wf-map-work:after{content:"";position:absolute;pointer-events:none;left:-13px}.wf-map-work:before{top:0;bottom:0;border-left:1px solid #92aaa5}.wf-map-work:last-child:before{height:24px;bottom:auto}.wf-map-work:after{top:24px;width:9px;border-top:1px solid #92aaa5}.wf-map-work>summary{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto 18px;align-items:center;gap:8px 12px;min-height:48px;list-style:none;cursor:pointer}.wf-map-work>summary::-webkit-details-marker{display:none}.wf-map-title,.wf-map-owner{overflow-wrap:anywhere;min-width:0}.wf-map-title{font-size:16px;font-weight:600}.wf-map-owner{font-size:14px}.wf-map-detail{padding:7px 0 14px;display:grid;gap:4px}.wf-map-history>summary,.wf-map-fold>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}.wf-map-fold-body{padding:8px 0}.wf-map-work summary:focus-visible,.wf-project-select:focus-visible,.wf-map-fold summary:focus-visible{outline:2px solid #345f73;outline-offset:2px}@media(max-width:650px){.wf-map-work>summary{grid-template-columns:minmax(0,1fr) auto 16px;gap:2px 7px;padding:7px 0}.wf-map-title{grid-area:1/1}.wf-map-owner{grid-area:2/1}.wf-map-work>summary .workflow-badge{grid-area:1/2/3}.wf-map-work>summary>.icon{grid-area:1/3/3}}</style><style id="workspace-status-surfaces">
+/* Private workbench chrome only. No new page wrappers or live-scene filters. */
+body .shell:not(.hqShell) .toolbar {
+  background:rgba(255,255,255,.95);border-color:#e9edee;box-shadow:none;
+}
+body .shell:not(.hqShell) :is(.toolbar .sync-button,#statusPanel.sync-panel,.task-summary) {
+  background-color:rgba(255,255,255,.95);border-color:#e0e6e8;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+}
+body .shell:not(.hqShell) #statusPanel.sync-panel {
+  box-shadow:0 5px 18px rgba(25,33,35,.07);
+}
+body .shell:not(.hqShell) .connection-note {
+  background-color:rgba(255,249,238,.96);border-bottom-color:#eadfc9;
+}
+.hqView .hqDataStatus.hqGlass,.hqView .hqDataPop {
+  /* Keep the scene's chosen glass opacity, contrast and existing blur budget. */
+  border-color:var(--hq-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 10px rgba(25,33,35,.07);
+}
+body .shell:has(#deliveryBtn[aria-pressed="true"]) #topTitle {
+  color:#192123;font-weight:650;
+}
+body .shell:has(#deliveryBtn[aria-pressed="true"]) #workspaceContent .section-head h2 {
+  font-size:18px;font-weight:600;color:#192123;
+}
+body .shell:has(#deliveryBtn[aria-pressed="true"]) #workspaceContent :is(.workflow-subhead,.workflow-delivery h4) {
+  font-size:15px;font-weight:550;color:#273237;
+}
+body .shell:has(#deliveryBtn[aria-pressed="true"]) #workspaceContent :is(.file-copy>strong,.workflow-delivery-head>strong) {
+  font-size:15px;font-weight:450;color:#273237;
+}
+body .shell:has(#deliveryBtn[aria-pressed="true"]) #workspaceContent :is(.workflow-meta,.file-copy time,.subtle) {
+  font-size:13px;font-weight:400;color:#55646b;
+}
+@media (prefers-reduced-transparency:reduce) {
+  body .shell:not(.hqShell) :is(.toolbar,.toolbar .sync-button,#statusPanel.sync-panel,.task-summary),
+  .hqView :is(.hqDataStatus.hqGlass,.hqDataPop) {background-color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (forced-colors:active) {
+  body .shell:not(.hqShell) :is(.toolbar,.toolbar .sync-button,#statusPanel.sync-panel,.task-summary),
+  .hqView :is(.hqDataStatus.hqGlass,.hqDataPop) {border-color:CanvasText;box-shadow:none}
+}
+</style><style id="progress-paired-layout">@container progress-workspace (min-width:890px){.progress-overview{align-items:stretch}.progress-overview>.progress-roles{grid-column:1}.progress-overview>.progress-materials{grid-column:2}.progress-overview>:is(.progress-roles,.progress-materials,.progress-active,.progress-decisions){min-width:0;align-self:stretch}}</style><style id="stark-free-camera">.hqControls .hqFlightHelp{position:absolute;right:0;bottom:calc(100% + 8px);width:max-content;max-width:min(340px,calc(100vw - 32px));padding:8px 12px;border-radius:12px;line-height:1.55;font-size:12px;color:#25313b;pointer-events:auto}.hqFlightHelp[hidden]{display:none!important}.hqView[data-free-camera=true] canvas{cursor:crosshair}.hqView[data-free-camera=true] canvas:active{cursor:grabbing}#hqFreeCameraButton[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}.hqView[data-mode=lite] #hqFreeCameraButton{display:none}@media (hover:none) and (pointer:coarse){#hqFreeCameraButton{display:none}}.hqView[data-photo-mode=true] > :not(.hqMap),.hqView[data-photo-mode=true] .hqMap > :not(.hqSceneHost),.hqView[data-photo-mode=true] .hqSceneHost > :not(canvas.hqCanvas),body #shell.hqShell:has(#hqView[data-photo-mode=true]) > :not(#main),body #shell.hqShell:has(#hqView[data-photo-mode=true]) > #main > :not(#hqView){display:none!important}.hqView[data-photo-mode=true] canvas.hqCanvas{outline:none!important;cursor:none!important}.hqView .hqModal[data-role-focus=true]{right:clamp(16px,1.6vw,24px);top:14dvh;bottom:auto;height:min(72dvh,calc(100dvh - 48px));max-height:none}@media(max-width:760px){.hqView .hqModal[data-role-focus=true]{width:calc(100% - 32px);right:16px}}</style><style id="hq-camera-dock-layout">.hqView:not([data-mode="lite"]) .hqBottom .hqRoleList{flex:0 1 870px;width:auto;margin-inline:auto}.hqView:not([data-mode="lite"]) .hqBottom .hqControls{position:relative;inset:auto;transform:none}</style><style id="rail-history-disclosure">
+#tasks .rail-history-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;text-align:left;color:inherit;font:inherit}
+#tasks .rail-history-toggle[aria-expanded="true"]>.disclose{transform:rotate(180deg)}
+#tasks .rail-history-actions{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0 0}
+#tasks .rail-history-actions:empty{display:none}
+#tasks .rail-history-action{min-height:44px;padding:0 8px;border-radius:8px;color:var(--secondary);font-size:12px}
+#tasks .rail-history-action:hover{background:var(--selection);color:var(--text)}
+#tasks :is(.rail-history-toggle,.rail-history-action):focus-visible{outline-offset:-2px}
+</style><style id="role-history-navigation">
+.hqView .hqHistoryShortcut{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px}
+.hqView .hqHistoryShortcut .hqTaskGroup{margin:0}
+.hqView .hqHistoryShortcutAction{display:inline-flex;align-items:center;gap:5px;min-height:36px;white-space:nowrap}
+.hqView .hqHistoryArrow{transform:rotate(-90deg)}
+.progress-overview .progress-role-history{grid-column:1/-1;min-width:0;scroll-margin-block-start:12px}
+.progress-role-history-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.progress-role-history-toggle{display:flex;align-items:center;gap:8px;min-height:44px;text-align:left}
+.progress-role-history-toggle[aria-expanded="true"] .disclose{transform:rotate(180deg)}
+.progress-role-history-nav{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+.progress-role-history-nav>.btn{min-height:44px}
+.progress-role-history-content :is(p,summary){overflow-wrap:anywhere}
+</style><style id="health-archive-toolbar">
+/* Only the host toolbar disappears; the V5 header and tabs remain inside the iframe. */
+body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar{display:none}
+body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar :is(#topTitle,.toolbar-actions){display:none}
+body #shell:has(#healthArchiveView:not([hidden])) #main>#statusPanel{display:none}
+body #shell.railHidden:has(#healthArchiveView:not([hidden])) #main>.toolbar{
+ display:flex;flex:0 0 44px;align-items:center;justify-content:flex-start;width:44px;height:44px;min-height:0;padding:0;margin:4px 0 4px 8px;background:transparent;border:none;border-radius:0;box-shadow:none
+}
+body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar .toolbar-inner{display:flex;width:44px;margin:0;padding:0;gap:0}
+body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar #openRail{display:grid;width:44px;height:44px;padding:0;flex:none}
+@media(max-width:780px){
+ body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar{
+  display:flex;flex:0 0 44px;align-items:center;justify-content:flex-start;width:44px;height:44px;min-height:0;padding:0;margin:4px 0 4px 8px;background:transparent;border:none;border-radius:0;box-shadow:none
+ }
+}
+</style><style id="task-chat-layout">#shell.stark-chat-mode #main>.toolbar,#shell.stark-chat-mode #main>#statusPanel,#shell.stark-chat-mode #main>#scroll{display:none}
+#shell.stark-chat-mode #main{min-width:0;min-height:0;height:100%}
+#taskChatView[hidden],#taskChatView [hidden]{display:none!important}
+.stark-chat-layout {
+ --mars:#008c8c;
+ --mars-deep:#006c6d;
+ --mars-soft:rgba(0,140,140,.095);
+ --chat-edge:#e4e9eb;
+ --chat-muted:#5b676d;
+ flex:1 1 auto;height:100%;min-width:0;min-height:0;display:grid;
+ grid-template-columns:clamp(238px,19.4vw,262px) minmax(0,1fr) clamp(340px,27.5vw,398px);
+ color:#222d33;background:#fff;
+}
+.stark-chat-layout.no-role-details{grid-template-columns:clamp(220px,19vw,262px) minmax(0,1fr)}
+.stark-chat-layout h2{margin:0;font-size:16px;font-weight:620;line-height:1.3;color:#263137}
+.stark-chat-conversation,.stark-chat-contacts,.stark-chat-role{min-width:0;min-height:0}
+.stark-chat-contacts{display:flex;flex-direction:column;background:#f8f9fa;border-right:1px solid var(--chat-edge)}
+.stark-chat-contact-head,.stark-chat-conversation-head{
+ display:flex;align-items:center;gap:10px;min-height:62px;padding:0 16px;border-bottom:1px solid var(--chat-edge)
+}
+.stark-chat-contact-list{flex:1;min-height:0;overflow:auto;padding:8px}
+.stark-chat-button,.stark-chat-filter>summary{
+ min-height:40px;padding:5px 10px;border:0;border-radius:7px;color:#3b494f;
+ white-space:nowrap;font:inherit;font-size:13px;cursor:pointer;background:transparent
+}
+.stark-chat-button:hover,.stark-chat-filter>summary:hover{background:#edf0f1}
+.stark-chat-contact{
+ display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:9px;align-items:center;
+ padding:8px;width:100%;min-height:64px;text-align:left;white-space:normal;border-radius:8px;
+}
+.stark-chat-contact[aria-current=true]{background:#e9edef;color:#202b31}
+.stark-chat-avatar{object-fit:contain;width:44px;height:44px;border-radius:8px;background:#ebeef0}
+.stark-chat-contact-copy{min-width:0;display:grid;gap:3px}
+.stark-chat-contact-copy strong,.stark-chat-preview{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.stark-chat-contact-copy strong{font-size:13px;font-weight:615;color:#263137}
+.stark-chat-preview,.stark-chat-contact-time{font-size:12px;color:var(--chat-muted)}
+.stark-chat-contact-time{align-self:start;margin-top:5px;font-variant-numeric:tabular-nums}
+.stark-chat-conversation{display:flex;flex-direction:column;position:relative;background:#fff}
+.stark-chat-conversation-head{z-index:2;position:relative;padding:0 clamp(12px,2vw,24px)}
+.stark-chat-name{margin-right:auto!important;overflow-wrap:anywhere}
+.stark-chat-filter{position:relative}
+.stark-chat-filter>summary{list-style:none;display:grid;place-items:center}
+.stark-chat-filter>summary::-webkit-details-marker{display:none}
+.stark-chat-filter-form{position:absolute;inset:calc(100% + 6px) 0 auto auto;z-index:2;width:min(270px,65vw);padding:12px;display:grid;gap:8px;background:#fff;border:1px solid var(--chat-edge);box-shadow:0 6px 24px #1a283219;border-radius:10px}
+.stark-chat-filter-form :is(input,select),.stark-activity-filters select{font:inherit;font-size:13px;color:#263137;background:#fff;border:1px solid #dfe5e8;border-radius:7px;padding:8px;min-height:38px;min-width:0;width:100%}
+.stark-chat-feed{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:20px clamp(14px,3vw,36px) 28px;overflow-anchor:none}
+.stark-chat-timeline{display:flex;flex-direction:column;align-items:stretch;gap:11px;min-width:0}
+.stark-chat-time{margin:9px auto 2px;align-self:center;color:#606c72;font-size:12px;line-height:1.25;letter-spacing:.01em;text-align:center;font-variant-numeric:tabular-nums}
+.stark-chat-row{display:flex;flex-direction:column;max-width:min(83%,70ch);min-width:0;align-self:flex-start;align-items:flex-start}
+.stark-chat-row.outgoing{align-self:flex-end;align-items:flex-end}
+.stark-chat-sender{margin:0 0 4px 2px;color:var(--chat-muted);font-size:12px;font-weight:550}
+.stark-chat-bubble{background:#eef0f2;color:#253137;font:inherit;font-size:14px;line-height:1.58;padding:9px 12px;border-radius:4px 12px 12px 12px;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.stark-chat-row.outgoing .stark-chat-bubble{background:var(--mars-soft);border-radius:12px 4px 12px 12px}
+.stark-chat-status{color:var(--chat-muted);font-size:13px;text-align:center;margin:12px 0}
+.stark-chat-more,.stark-chat-retry{display:block;margin:0 auto 8px}
+.stark-chat-latest{position:absolute;bottom:12px;right:20px;border:1px solid var(--chat-edge);background:#fff;box-shadow:0 2px 12px #1a28321a}
+.stark-chat-role{background:#f8f9fa;border-left:1px solid var(--chat-edge);overflow-y:auto;overscroll-behavior:contain}
+.stark-personal-profile .hqModalHead{display:block;background:#fff;border-radius:0;padding:24px 16px 12px}
+.stark-personal-profile .hqModalIdentity{display:grid;justify-items:center;gap:7px;min-width:0;text-align:center}
+.stark-personal-profile .stark-chat-profile-avatar{width:clamp(66px,22vw,80px);height:clamp(66px,22vw,80px);object-fit:contain;border-radius:50%;border:1px solid #e4e9eb;margin-bottom:5px;background:#f0f2f3}
+.stark-personal-profile .hqModalIdentity h2{max-width:100%;font-size:18px;overflow-wrap:anywhere;font-weight:630}
+.stark-personal-profile .hqModalActions{display:flex;justify-content:center;min-width:0;margin-top:9px}
+.stark-chat-profile-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:#fff;border-bottom:1px solid var(--chat-edge);padding-inline:16px}
+.stark-chat-profile-tabs .stark-chat-button{border-radius:0;font-weight:500;min-height:44px;border-bottom:2px solid transparent}
+.stark-chat-profile-tabs .stark-chat-button[aria-pressed=true]{border-bottom-color:#3e505a;color:#27333a;font-weight:640}
+.stark-chat-resources{padding:12px 16px;background:#f8f9fa}
+.stark-chat-resource-section{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--chat-edge);min-width:0}
+.stark-chat-resource-section h3,.stark-chat-section-title{margin:0;color:#263137;font-size:14px;font-weight:620;line-height:1.45}
+.stark-chat-resource-section p{margin:0;font-size:13px;color:#4d5a62;overflow-wrap:anywhere}
+.stark-chat-agent-content{min-height:36px}
+.stark-chat-current-empty{font-size:13px;color:var(--chat-muted);margin:10px 0 0}
+.stark-personal-profile .hqHistoryShortcut{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stark-personal-profile .hqHistoryShortcutAction{display:inline-flex;align-items:center;gap:5px;min-height:36px;white-space:nowrap}
+.stark-personal-profile .hqHistoryArrow{transform:rotate(-90deg)}
+.stark-chat-current .hqModalDetail{margin:8px 0 0;border-radius:6px;padding:10px;background:#fff}
+.stark-personal-profile .stark-chat-assigned-config{color:#5b676d;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.stark-personal-profile .hqRoleTaskSection{margin-block:0;padding-block:10px}
+.stark-personal-profile .hqRoleTaskSection+.hqRoleTaskSection{border-top:1px solid var(--chat-edge)}
+.stark-personal-profile .stark-chat-role-body{height:auto;min-height:0;display:flex;flex-direction:column;overflow:visible}
+.stark-personal-profile :is(.hqTaskColumn,.hqModalDetail){height:auto;min-height:0;max-height:none;width:auto;overflow:visible;padding:12px 16px;background:transparent;border:0;overscroll-behavior:auto}
+.stark-personal-profile .hqModalDetail{border-top:1px solid var(--chat-edge);background:#fff}
+.stark-personal-profile :is(.hqTask[aria-selected=true],.hqPinnedArchive){background-color:#edf0f2;border-color:#dfe4e7}
+.stark-personal-profile :is(.hqTask,.hqRoleTaskSection,.hqWorkProject,.hqDetailTitle,.hqModalIdentity){min-width:0;overflow-wrap:anywhere}
+.stark-chat-drawer{color:#263137;margin:auto 0 auto auto;max-height:100%;height:100%;width:min(400px,100%);border:1px solid var(--chat-edge);border-radius:12px 0 0 12px;padding:8px 0 0;background:#fff}
+.stark-chat-drawer::backdrop{background:#111e2b3d}
+.stark-chat-drawer .stark-chat-role{border:0;overflow:visible}
+.stark-chat-drawer-close{display:block;margin:0 10px 4px auto}
+.stark-chat-mobile-back,.stark-chat-mobile-nav{display:none}
+#taskChatView :is(button,summary,select,input,[tabindex]):focus-visible,.stark-activity-filters :is(button,select):focus-visible{
+ outline:2px solid #50697b;outline-offset:2px
+}
+@media(min-width:781px){
+ #shell.stark-compact-nav{grid-template-columns:var(--workspace-rail-width,var(--sidebar)) minmax(0,1fr);transition:grid-template-columns 220ms cubic-bezier(.2,.8,.2,1)}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open){grid-template-columns:76px minmax(0,1fr)}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail{display:flex;padding-inline:6px}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #railScroll{padding:0;overflow-x:hidden}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail .brand-row{padding-inline:0;justify-content:center}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail :is(.brand,.profile,.search,#tasks){display:none}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail .nav button{justify-content:center;padding-inline:0;min-height:44px}
+}
+@media(max-width:1247px){.stark-chat-layout,.stark-chat-layout.no-role-details{grid-template-columns:clamp(185px,23vw,248px) minmax(0,1fr)}}
+@media(max-width:780px){
+ .stark-chat-layout,.stark-chat-layout.no-role-details{grid-template-columns:minmax(0,1fr)}
+ .stark-chat-layout[data-screen=contacts] .stark-chat-conversation,.stark-chat-layout[data-screen=conversation] .stark-chat-contacts{display:none}
+ .stark-chat-mobile-back,.stark-chat-mobile-nav{display:inline-grid;place-items:center;min-width:40px;padding:0}
+ .stark-chat-mobile-back{font-size:24px}
+ .stark-chat-conversation-head{gap:4px;min-height:57px;padding:0 8px}
+ .stark-chat-contact-list{padding:6px}
+ .stark-chat-feed{padding:15px 14px 20px}
+ .stark-chat-row{max-width:90%}
+}
+@media(max-width:385px){.stark-chat-conversation-head .stark-chat-button,.stark-chat-filter>summary{padding-inline:5px}.stark-chat-layout h2{font-size:14px}}
+@media(forced-colors:active){.stark-chat-bubble,.stark-chat-contact[aria-current=true]{border:1px solid CanvasText}.stark-chat-filter-form,.stark-chat-role{border-color:CanvasText}}
+
+/* Retain original work progress widgets and actual source of historical rows. */
+#main:has(#starkActivity) #workspaceContent{max-width:none;padding:14px 16px 16px}
+#main:has(#starkActivity) #scroll{container:stark-activity-workspace / inline-size}
+#starkActivity{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:16px}
+.stark-activity-column{min-width:0;min-height:0;border:1px solid #e4eaed;border-radius:14px;background:#fff;padding:12px 14px}
+.stark-activity-left .progress-overview{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0;max-width:none}
+.stark-activity-left .progress-overview>*{min-width:0;grid-column:1/-1}
+.stark-activity-left .progress-overview>:is(.progress-roles,.progress-active){grid-column:1}
+.stark-activity-left .progress-overview>:is(.progress-materials,.progress-decisions){grid-column:2}
+.stark-activity-left .progress-overview .progress-task-grid{grid-template-columns:minmax(0,1fr)}
+.stark-activity-left .progress-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stark-activity-left .progress-stat-grid .progress-distribution{grid-column:1/-1}
+.stark-activity-right>.section-head{margin-bottom:8px}
+.stark-activity-filters{display:flex;gap:8px;flex-wrap:wrap}
+.stark-activity-filters select{max-width:12em;flex:1 1 8em}
+.stark-activity-projects{margin-top:16px;border-top:1px solid #e4eaed;padding-top:10px}
+.stark-activity-project-body{display:grid;gap:12px;margin-top:8px}
+@container stark-activity-workspace (min-width:970px){
+ #main #workspaceContent:has(#starkActivity){height:100%}
+ .stark-activity{height:100%}
+ .stark-activity-column{overflow:auto;overscroll-behavior:contain}
+}
+@container stark-activity-workspace (max-width:1100px){
+ .stark-activity-left .progress-overview>:is(.progress-roles,.progress-active,.progress-materials,.progress-decisions){grid-column:1/-1}
+}
+@container stark-activity-workspace (max-width:820px){#starkActivity{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:780px){#main:has(#starkActivity) #workspaceContent{padding:8px}.stark-activity-column{padding:10px}}
+.stark-chat-message-task{min-height:28px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:start;color:var(--chat-muted);padding:2px 4px;font-size:12px}
+.stark-chat-row.outgoing .stark-chat-message-task{text-align:end}
+@media(min-width:781px){
+ #shell.stark-compact-nav:not(.stark-compact-nav-open){grid-template-columns:76px minmax(0,1fr)}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail .nav button{flex-direction:column;justify-content:center;gap:3px;min-height:48px;text-align:center}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail .nav button>span:not(.icon){display:block;font-size:10px;line-height:1.12;white-space:normal}
+}
+#shell:is(.stark-activity-mode,.stark-deliverables-mode) #main>.toolbar{display:none}
+#shell.stark-deliverables-mode #main>#statusPanel{display:none}
+#shell.stark-activity-mode #main>#statusPanel{top:50px;right:16px}
+#shell:is(.stark-activity-mode,.stark-deliverables-mode) #workspaceContent{position:relative}
+#activity-feed-start{gap:8px;align-items:center;flex-wrap:wrap}
+#activity-feed-start .toolbar-actions{margin-inline-start:auto;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#activity-feed-start .toolbar-actions :is(.sync-button,.btn){min-height:38px}
+#shell #workspaceContent>.stark-workspace-rail{display:none;position:absolute;z-index:2;top:15px;left:14px;width:40px;height:40px;background:#fff;border:1px solid #e4eaed;border-radius:9px}
+#shell.railHidden:is(.stark-activity-mode,.stark-deliverables-mode) #workspaceContent>.stark-workspace-rail{display:grid}
+#shell.railHidden.stark-activity-mode #starkActivity .progress-welcome{padding-inline-start:46px}
+#shell.railHidden.stark-deliverables-mode #workspaceContent>:nth-child(2) .section-head{padding-inline-start:48px}
+@media(max-width:780px){
+ #shell:is(.stark-activity-mode,.stark-deliverables-mode) #workspaceContent>.stark-workspace-rail{display:grid;top:11px;left:10px}
+ #shell.stark-activity-mode #starkActivity .progress-welcome{padding-inline-start:44px}
+ #shell.stark-deliverables-mode #workspaceContent>:nth-child(2) .section-head{padding-inline-start:46px}
+}
+@media(min-width:781px){
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail{width:76px;min-width:0;max-width:100%;box-sizing:border-box}
+}
+
+/* A single persistent rail changes widths across routes; no duplicated nav.
+   The HQ transform remains authoritative for standard scene dismissal. */
+@media(min-width:781px){
+ body #shell.stark-compact-nav>.rail,body #shell.hqShell.routeGlassTransition>.rail{
+  transition:width 220ms cubic-bezier(.2,.8,.2,1),background-color 220ms ease,box-shadow 220ms ease,transform 220ms cubic-bezier(.2,.8,.2,1),visibility 0s;
+ }
+ #shell.stark-compact-nav #railScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ #shell.stark-compact-nav:not(.stark-compact-nav-open) #rail .nav button{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #shell.stark-compact-nav,body #shell.stark-compact-nav>.rail,body #shell.hqShell.routeGlassTransition>.rail{transition:none!important}
+}
+
+/* Same personal profile content inside the existing native headquarters
+   dialog. The focus controller, overlay position/height and close action
+   remain owned by HQ; only this content's flow changes. */
+#hqModal.stark-personal-profile .hqModalHead{position:relative;flex:none}
+#hqModal.stark-personal-profile .hqModalActions{display:flex;justify-content:center;margin-top:8px}
+#hqModal.stark-personal-profile .hqClose{position:absolute;top:8px;right:10px;min-width:40px;min-height:40px}
+#hqModal.stark-personal-profile .stark-chat-profile-tabs{flex:none}
+#hqModal.stark-personal-profile :is(.stark-chat-role-body,.stark-chat-resources){flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+#hqModal.stark-personal-profile .stark-chat-role-body{display:block;height:auto}
+#hqModal.stark-personal-profile .hqTaskColumn{overflow:visible;border:0}
+#hqModal.stark-personal-profile .hqModalDetail{overflow:visible}
+#hqModal.stark-personal-profile [hidden]{display:none!important}
+#hqModal.stark-personal-profile .hqModalIdentity{overflow:visible}
+@media(max-height:600px){
+ #hqModal.stark-personal-profile .hqModalHead{padding:10px 16px 8px}
+ #hqModal.stark-personal-profile .stark-chat-profile-avatar{width:56px;height:56px;margin-bottom:1px}
+}
 </style></head><body>
 <div class="shell" id="shell">
 <aside class="rail" id="rail" aria-label="任务侧栏">
- <div class="brand-row"><span class="brand">STARK OFFICE</span><button class="icon-button" id="closeRail" type="button" aria-label="收起侧栏"></button></div>
+ <div class="brand-row"><span class="brand">Agent Workspace</span><button class="icon-button" id="closeRail" type="button" aria-label="收起侧栏"></button></div>
  <div class="rail-scroll" id="railScroll">
   <label class="search"><span class="icon" id="searchIcon"></span><input id="search" placeholder="搜索工作台记录" aria-label="搜索工作台记录" autocomplete="off" maxlength="240"></label>
   <nav class="nav" aria-label="主要页面">
-   <button id="hqBtn" type="button"><span class="icon" id="hqIcon"></span><span>STARK OFFICE</span></button>
-   <button id="overviewBtn" type="button"><span class="icon" id="homeIcon"></span><span>工作进展</span></button>
-   <button id="projectsBtn" type="button"><span class="icon" id="projectsIcon"></span><span>项目协作</span></button>
-   <button id="allTasks" type="button"><span class="icon" id="allIcon"></span><span>全部动态</span></button>
-   <button id="deliveryBtn" type="button"><span class="icon" id="deliveryIcon"></span><span>交付物</span></button>
+   <button id="hqBtn" type="button"><span class="icon" id="hqIcon"></span><span>Agent Workspace</span></button>
+   <button id="taskChatBtn" type="button"><span class="icon" id="taskChatIcon"></span><span>Chat</span></button>
+   <button id="overviewBtn" type="button"><span class="icon" id="homeIcon"></span><span>动态</span></button>
+   <button id="deliveryBtn" type="button"><span class="icon" id="deliveryIcon"></span><span>交付</span></button>
+   <button id="healthBtn" type="button"><span class="icon" id="healthIcon"></span><span>健康</span></button>
   </nav><div id="tasks"></div>
  </div>
- <div class="profile"><span class="avatar" id="installAvatar">—</span><span><span id="installName"></span><br><span id="installWorkspace">未配置工作空间</span></span></div>
+ <div class="profile"><span class="avatar" id="installAvatar">—</span><span><span id="installName"></span><br><span id="installWorkspace"></span></span></div>
 </aside>
-<main class="main" id="main"><section id="hqView" class="hqView" aria-label="STARK OFFICE 总部" hidden></section>
+<main class="main" id="main"><section id="hqView" class="hqView" aria-label="Agent Workspace 总部" hidden></section>
  <header class="toolbar top">
   <div class="toolbar-inner">
-   <div class="toolbar-heading"><button id="openRail" class="icon-button mobile-toggle" type="button" aria-label="打开任务侧栏" aria-expanded="false"></button><h1 class="toolbar-title" id="topTitle">STARK OFFICE</h1></div>
+   <div class="toolbar-heading"><button id="openRail" class="icon-button mobile-toggle" type="button" aria-label="打开任务侧栏" aria-expanded="false"></button><h1 class="toolbar-title" id="topTitle">Agent Workspace</h1></div>
    <div class="toolbar-actions"><span class="demo" id="reviewBanner" hidden>合成示例</span><button id="statusToggle" class="sync-button" type="button" aria-label="查看数据同步状态" aria-expanded="false"><i class="lamp" id="lamp"></i><span class="sync-label" id="sync">连接中</span></button><button id="waitingBtn" class="btn" type="button"><span id="waitingLabel">待我确认</span><span id="waitingCount" class="counter">—</span></button></div>
   </div>
  </header>
  <div class="sync-panel options" id="statusPanel" hidden><dl><dt>最新任务记录</dt><dd id="recordStamp">—</dd><dt>任务源更新</dt><dd id="writeStamp">—</dd><dt>页面核验</dt><dd id="readStamp">—</dd></dl><button type="button" class="btn" id="refresh">重新读取任务</button></div>
  <div class="connection-note streamStatus" id="connectionNote" hidden></div>
  <div class="scroll" id="scroll"><div class="content" id="workspaceContent"></div></div>
+ <section class="health-archive-view" id="healthArchiveView" aria-label="健康档案" tabindex="-1" hidden></section>
  <div class="sr" id="announce" aria-live="polite"></div>
 </main>
 <button type="button" id="hqRailExit" class="icon-button" aria-label="收起总部任务侧栏" hidden></button>
