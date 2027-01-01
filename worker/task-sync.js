@@ -260,7 +260,7 @@ export async function invokeTaskSyncTool(req,env,name,args={}){
   if(name==='retry_task_events'){
    // During a feature rollback keep the exact pending chat payloads; the
    // remaining legacy events must still drain normally.
-   const compatible=taskChatEnabled(env)?'':" AND json_type(payload_json,'$.chat_message') IS NULL";
+   const compatible=(taskChatEnabled(env)?'':" AND json_type(payload_json,'$.chat_message') IS NULL")+(env.LOCAL_AGENT_REQUESTS_ENABLED==='1'?" AND json_extract(payload_json,'$.source_ref') NOT LIKE 'local-request-receipt:%'":"");
    const q=await B.prepare("SELECT * FROM task_sync_outbox WHERE owner_id=? AND source_room_key=? AND state IN ('pending','role_applied')"+compatible+" ORDER BY observed_at,event_id LIMIT ?").bind(...keys,limit).all(),items=[];
    for(const row of q.results||[]){const item=await processRow(req,env,s,row);items.push(['recorded','duplicate'].includes(item.status)?await withChatReceipt(B,s,JSON.parse(row.payload_json),item):item)}
    return {...reply({items}),...(items.some(i=>['pending','conflict'].includes(i.status))?{isError:true}:{})};

@@ -33,6 +33,7 @@ function str(x,max=160,optional=false){
 function optionalText(x,n){return x===''?null:str(x,n,true);}
 function key(x,max=140){
  const s=str(x,max);
+ if(/(?:https?:\/\/|\bsk-(?:proj-)?[A-Za-z0-9_-]{19,}|\b(?:ghp|gho|github_pat)_[A-Za-z0-9_]{20,}|^eyJ[\w-]+\.[\w-]+\.)/i.test(s))bad();
  if(!/^[A-Za-z0-9][A-Za-z0-9_.:/@+-]*$/.test(s)||/^(?:sample|demo)(?::|[-_.\/]|$)/i.test(s))bad();
  return s;
 }
@@ -429,7 +430,7 @@ export async function readHealthArchiveSnapshot(db,verifiedScope,options={}){
  }
  return {schemaVersion:1,timeZone:ZONE,referenceDate,startDate:start,endDate:end,
    sourceLabel:'私人健康档案',syncedAt:metadata?.observed_at??null,dataThrough:metadata?.data_through??null,
-   expectedSyncLocalTime:'09:30',revision:REV(res[0].results[0]?.seq),
+   expectedSyncLocalTime:null,revision:REV(res[0].results[0]?.seq),
    syncCoverage:{watch:metadata?.coverage??'unknown'},days:[...days.values()].sort((a,b)=>a.date.localeCompare(b.date)),notes};
 }
 

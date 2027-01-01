@@ -3,8 +3,8 @@
   'use strict';
   const UPLOAD_ACCEPT='.zip,.gz,.json,.ndjson,.csv,.tsv,.xlsx,.xls,.txt,.xml,.gpx,.tcx,.fit,.sqlite,.sqlite3,.db';
   const TABS={day:'当日详情',overview:'总览',training:'训练',nutrition:'饮食',sleep:'睡眠',body:'身体指标'};
-  const NAV=[['office','Agent Workspace','cube'],['progress','工作进展','progress'],['projects','项目协作','grid'],['activity','全部动态','list'],['deliveries','交付物','file'],['fitness','健康档案','pulse']];
-  const TASKS=[['进行中',[['场景统一合并','22:57','进行中'],['外部协作者接入','19:55','待处理']]],['未结任务',[['工作台接入','22:57','待确认'],['角色动画发布','22:48','待开始'],['实时工作台','21:45','待开始'],['设备布局调整','21:40','等待中'],['接口复验','21:18','待开始']]]];
+  const NAV=[['chat','团队群聊','list'],['office','办公室','cube'],['activity','工作动态','progress'],['deliveries','全部交付','file'],['fitness','健康档案','pulse']];
+  const TASKS=[];
   const PATH={
     sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',cube:'<path d="m12 2 8.5 4.8v10.4L12 22l-8.5-4.8V6.8zM3.5 7 12 12l8.5-5M12 12v10"/>',progress:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h5"/>',grid:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',file:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 11h5M8 16h8"/>',pulse:'<path d="M2 13h4l3-8 4.2 15L16 11l2 2h4"/>',down:'<path d="m7 10 5 5 5-5"/>',eye:'<path d="M1.9 12s3.6-7 10.1-7 10.1 7 10.1 7-3.6 7-10.1 7-10.1-7-10.1-7z"/><circle cx="12" cy="12" r="2.8"/>',eyeoff:'<path d="m3 3 18 18M10 5.3c.7-.2 1.4-.3 2-.3 6.5 0 10.1 7 10.1 7a19 19 0 0 1-3.1 3.9M6.2 6.5A21 21 0 0 0 1.9 12s3.6 7 10.1 7c1.5 0 3-.4 4.2-1M10 10a2.8 2.8 0 0 0 4 4"/>',db:'<ellipse cx="12" cy="5.5" rx="8.5" ry="3"/><path d="M3.5 5.5v12c0 4 17 4 17 0v-12M3.5 11.5c0 4 17 4 17 0"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',user:'<circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',watch:'<rect x="5" y="6" width="14" height="12" rx="4"/><path d="m8 6 1-4h6l1 4m0 12-1 4H9l-1-4m4-10v4l3 1"/>',fork:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v19M19 3c-4 4-4 9 0 10V3zm0 9v10"/>',scale:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6.5 8a7 7 0 0 1 11 0L12 13zM12 12l2-5"/>',right:'<path d="m9 6 6 6-6 6"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>'
   };
@@ -25,20 +25,20 @@
     const wantsLive=opts.mode==='host'||opts.mode==='live'||!!opts.provider, useHash=opts.hash===true;
     if(wantsLive){
       if(opts.provider)D.installProvider(opts.provider);
-      else if(D.getSyncState?.().mode!=='live')D.installProvider({sourceLabel:'华为运动健康'});
+      else if(D.getSyncState?.().mode!=='live')D.installProvider({sourceLabel:'健康数据'});
     }
     let today=D.TODAY,followToday=true;const initialDays=wantsLive?90:7,initial=D.getRange(initialDays,today);
     let dataUnsubscribe=null,pushSnapshot=null,hasPushProvider=false;
 
     const state={view:'day',tab:'day',date:today,range:initialDays,from:initial.start,to:initial.end,metric:'steps',hidden:false,data:D};
-    let collapsed=false,drawer=false,timer,restorer=null,destroyed=false,dialogType='';
+    let collapsed=false,drawer=false,timer,restorer=null,destroyed=false,dialogType='',renderedView=null;
     let upload={files:[],names:[],receipt:null,busy:false,warning:'',refreshed:null,earlyReceipt:null},uploadEpoch=0;
     const bodyEditor=!wantsLive||typeof opts.bodyEditor?.read!=='function'||typeof opts.bodyEditor?.commit!=='function'||typeof owner.crypto?.randomUUID!=='function'?null:opts.bodyEditor;
     let bodyFlow=null;
 
     const navMarkup=NAV.map(([route,label,icon])=>'<button type="button" class="sf-nav-item stark-nav-item'+(route==='fitness'?' is-active':'')+'" data-route="'+route+'" aria-label="'+label+'" '+(route==='fitness'?'aria-current="page"':'')+'>'+ico(icon)+'<span class="stark-nav-text">'+label+'</span></button>').join('');
     const folders=TASKS.map(([title,rows],i)=>'<section class="stark-side-section"><button type="button" class="stark-task-head" data-folder="'+i+'" aria-expanded="true"><b>'+title+'</b>'+ico('down')+'</button><div class="stark-task-list">'+rows.map(([n,t,s])=>'<button type="button" class="stark-task-row" data-task="'+n+'"><span>'+n+'</span><time>'+t+'</time><small>'+s+'</small></button>').join('')+'</div></section>').join('');
-    container.innerHTML='<div class="stark-app sf-app" data-embedded="'+Boolean(opts.embedded)+'" data-shell="'+(opts.embedded?'embedded':'standalone')+'" data-collapsed="false" data-drawer="false"><a class="stark-skip" href="#'+uid+'-content">跳至健康档案内容</a><aside class="sf-sidebar stark-sidebar" aria-label="工作台导航"><div class="sf-brand stark-brand"><div class="stark-brand-main"><span class="stark-brand-name">Agent Workspace</span></div><button type="button" data-command="sidebar" class="sf-iconbtn stark-sidebar-toggle" aria-label="收起侧边栏" title="收起侧边栏">'+ico('sidebar')+'</button></div><button type="button" data-command="search" class="stark-side-search" aria-label="搜索工作台记录">'+ico('search')+'<span class="stark-search-label">搜索工作台记录</span></button><nav class="sf-nav stark-side-nav">'+navMarkup+'</nav>'+folders+'<button type="button" class="stark-account" data-route="workspace"><span class="stark-avatar">XU</span><span class="stark-account-text">个人工作空间</span>'+ico('down','stark-chevron')+'</button></aside><button type="button" class="stark-scrim" data-command="closedrawer" aria-label="关闭工作台导航" tabindex="-1"></button><section class="sf-main stark-main"><header class="sf-topbar stark-topbar"><div class="stark-page-title"><button type="button" class="sf-iconbtn stark-mobile-menu" data-command="drawer" aria-label="打开工作台导航" aria-expanded="false">'+ico('menu')+'</button><span class="stark-page-icon">'+ico('sidebar')+'</span><strong>健康档案</strong></div><nav class="sf-topnav stark-tabs" aria-label="健康档案分类"></nav><div class="stark-tools"><button type="button" data-command="sources" class="stark-data-badge" aria-label="同步状态"><i aria-hidden="true"></i><span class="stark-status-text"></span></button><button type="button" data-command="privacy" class="sf-iconbtn stark-privacy" aria-label="隐藏健康数据" title="隐藏健康数据">'+ico('eye')+'</button><button type="button" data-command="sources" class="sf-button stark-source-btn" aria-label="数据来源">'+ico('db')+'<span>数据来源</span></button></div></header><main id="'+uid+'-content" class="sf-content stark-content" tabindex="-1"></main></section><dialog class="stark-dialog" aria-labelledby="'+uid+'-dialogtitle"><div class="stark-dialog-body"></div></dialog><div class="stark-toast" role="status" aria-live="polite"></div></div>';
+    container.innerHTML='<div class="stark-app sf-app" data-embedded="'+Boolean(opts.embedded)+'" data-shell="'+(opts.embedded?'embedded':'standalone')+'" data-collapsed="false" data-drawer="false"><a class="stark-skip" href="#'+uid+'-content">跳至健康档案内容</a><aside class="sf-sidebar stark-sidebar" aria-label="工作台导航"><div class="sf-brand stark-brand"><div class="stark-brand-main"><span class="stark-brand-name">Agent Workspace</span></div><button type="button" data-command="sidebar" class="sf-iconbtn stark-sidebar-toggle" aria-label="收起侧边栏" title="收起侧边栏">'+ico('sidebar')+'</button></div><button type="button" data-command="search" class="stark-side-search" aria-label="搜索工作台记录">'+ico('search')+'<span class="stark-search-label">搜索工作台记录</span></button><nav class="sf-nav stark-side-nav">'+navMarkup+'</nav>'+folders+'<button type="button" class="stark-account" data-route="workspace"><span class="stark-avatar">—</span><span class="stark-account-text">个人工作空间</span>'+ico('down','stark-chevron')+'</button></aside><button type="button" class="stark-scrim" data-command="closedrawer" aria-label="关闭工作台导航" tabindex="-1"></button><section class="sf-main stark-main"><header class="sf-topbar stark-topbar"><div class="stark-page-title"><button type="button" class="sf-iconbtn stark-mobile-menu" data-command="drawer" aria-label="打开工作台导航" aria-expanded="false">'+ico('menu')+'</button><span class="stark-page-icon">'+ico('sidebar')+'</span><strong>健康档案</strong></div><nav class="sf-topnav stark-tabs" aria-label="健康档案分类"></nav><div class="stark-tools"><button type="button" data-command="sources" class="stark-data-badge" aria-label="同步状态"><i aria-hidden="true"></i><span class="stark-status-text"></span></button><button type="button" data-command="privacy" class="sf-iconbtn stark-privacy" aria-label="隐藏健康数据" title="隐藏健康数据">'+ico('eye')+'</button><button type="button" data-command="sources" class="sf-button stark-source-btn" aria-label="数据来源">'+ico('db')+'<span>数据来源</span></button></div></header><main id="'+uid+'-content" class="sf-content stark-content" tabindex="-1"></main></section><dialog class="stark-dialog" aria-labelledby="'+uid+'-dialogtitle"><div class="stark-dialog-body"></div></dialog><div class="stark-toast" role="status" aria-live="polite"></div></div>';
     const app=container.firstElementChild, sidebar=app.querySelector('aside'), root=app.querySelector('main'), tabs=app.querySelector('.stark-tabs'), dialog=app.querySelector('dialog'), dialogBody=dialog.firstElementChild, privacy=app.querySelector('.stark-privacy'), toast=app.querySelector('.stark-toast'), badge=app.querySelector('.stark-data-badge');
     const cleanDetail=()=>{for(const key of ['detailFilter','detailSelectedId','detailWorkoutTab','detailNutritionTab'])delete state[key];};
     function announce(t){clearTimeout(timer);toast.textContent=String(t||'');if(t)timer=setTimeout(()=>{toast.textContent='';},2800);}
@@ -75,24 +75,26 @@
     }
     function updateStatus(){
       const st=dataState(),demo=st.mode==='demo';
-      const connected=st.mode==='live'&&st.hasSnapshot;
+      const connected=st.mode==='live'&&st.hasSnapshot,hasData=connected&&!!(st.syncedAt||st.dataThrough);
       const partial=st.syncCoverage?.watch==='partial';
-      const sourceName=String(st.sourceLabel||'华为');const shortName=sourceName.includes('华为')?'华为':sourceName;
-      let text=demo?'示例数据':(connected?shortName+' · '+(st.syncedAt?stamp(st.syncedAt):'已读入'):(st.phase==='loading'?'读取中…':'华为 · 待接入'));
-      let kind=demo?'demo':connected?(st.stale||partial||st.phase==='error'?'partial':'ready'):'pending';
-      if(connected&&partial)text+=' · 部分覆盖';
-      if(connected&&st.stale)text+=' · 待更新';
+      const sourceName=String(st.sourceLabel||'健康数据');const shortName=sourceName;
+      let text=demo?'示例数据':(hasData?shortName+' · '+(st.syncedAt?stamp(st.syncedAt):'已读入'):(st.phase==='loading'?'读取中…':connected?'暂无记录':'待接入'));
+      let kind=demo?'demo':hasData?(st.stale||partial||st.phase==='error'?'partial':'ready'):'pending';
+      if(hasData&&partial)text+=' · 部分覆盖';
+      if(hasData&&st.stale)text+=' · 待更新';
       if(connected&&st.phase==='loading')text+=' · 读取中';
-      if(!connected&&!demo&&st.phase==='error')text='华为 · 读取失败';
+      if(!connected&&!demo&&st.phase==='error')text='读取失败';
       badge.dataset.status=kind;badge.toggleAttribute('data-demo',demo);
       badge.querySelector('.stark-status-text').textContent=text;
-      const info=demo?'示例数据；华为原任务 09:30 待核及接入':(connected?'已读入 '+String(st.sourceLabel||'华为运动健康')+'；截止 '+stamp(st.dataThrough,'long')+(st.stale?(st.phase==='error'?'；读取失败，保留上次快照':'；更新超期'):''):'华为原任务 09:30 · '+text);
+      const info=demo?'示例数据':(hasData?'已读入 '+String(st.sourceLabel||'健康数据')+'；截止 '+stamp(st.dataThrough,'long')+(st.stale?(st.phase==='error'?'；读取失败，保留上次快照':'；更新超期'):''):''+text);
       badge.setAttribute('aria-label','同步状态：'+info);badge.title=info;
       state.sync=st;state.mode=demo?'demo':'host';state.canWrite=demo||!!st.canWrite;state.canEditBody=!!bodyEditor&&!demo;
       app.dataset.dataMode=state.mode;
     }
     function render(sync=true){
       if(destroyed)return;
+      const nextView=state.hidden?null:state.view==='day'?global.StarkDay:global.StarkOverview;
+      if(renderedView&&renderedView!==nextView){renderedView.dispose?.(root,{preserve:true});renderedView=null;}
       updateStatus();app.dataset.view=state.view;
       const oldFocusKey=doc.activeElement&&app.contains(doc.activeElement)?[doc.activeElement.dataset?.command,doc.activeElement.dataset?.sfTab]:[];
       tabs.innerHTML=Object.entries(TABS).map(([k,n])=>'<button type="button" class="sf-tab stark-tab'+(state.tab===k?' is-active':'')+'" data-sf-tab="'+k+'" '+(state.tab===k?'aria-current="page"':'')+'>'+n+'</button>').join('');
@@ -100,9 +102,9 @@
       if(state.hidden){
         root.innerHTML='<section class="stark-private">'+ico('eyeoff')+'<h2>健康数据已隐藏</h2><button type="button" class="stark-button" data-command="privacy">显示健康数据</button></section>';
       }else{
-        const view=state.view==='day'?global.StarkDay:global.StarkOverview;
+        const view=nextView;
         if(!view||typeof view.render!=='function')throw new Error('页面脚本未就绪：'+state.view);
-        view.render(root,state,actions);
+        view.render(root,state,actions);renderedView=view;
       }
       if(useHash&&sync)syncHash();
       const activeTab=tabs.querySelector('[aria-current="page"]');
@@ -125,15 +127,15 @@
       const target=dialogBody.querySelector('[data-initial-focus]')||dialogBody.querySelector('button');target?.focus({preventScroll:true});
     }
     function sourceContent(){
-      const st=dataState(),demo=st.mode==='demo',connected=!demo&&st.hasSnapshot;
-      const phase=demo?'示例模式':st.phase==='loading'?'读取中':st.phase==='error'?(connected?'读取失败 · 保留上次快照':'读取失败'):(connected?(st.stale?'已读入 · 更新超期':'已读入'):'待接入');
-      const schedule=st.expectedSyncLocalTime?'每天 '+st.expectedSyncLocalTime+' · 来源声明':'每天 09:30 · 原任务待核';
+      const st=dataState(),demo=st.mode==='demo',connected=!demo&&st.hasSnapshot,hasData=connected&&!!(st.syncedAt||st.dataThrough);
+      const phase=demo?'示例模式':st.phase==='loading'?'读取中':st.phase==='error'?(connected?'读取失败 · 保留上次快照':'读取失败'):(hasData?(st.stale?'已读入 · 更新超期':'已读入'):connected?'暂无记录':'待接入');
+      const schedule=st.expectedSyncLocalTime?'每天 '+st.expectedSyncLocalTime+' · 来源声明':'未设置';
       const watch=st.syncCoverage?.watch,coverage=({complete:'完整',partial:'部分覆盖',unknown:'待确认',unavailable:'未同步'})[watch]||'—';
-      const rows=[['计划衔接',schedule],['当前状态',phase],['最近实际更新时间',connected?stamp(st.syncedAt,'long'):'—'],['数据覆盖截止日',connected?stamp(st.dataThrough,'long'):'—'],['手表数据覆盖',coverage],['来源',demo?'本地示例':(st.sourceLabel||'华为运动健康')]];
-      const desc=demo?'未连接真实数据。':(connected?'来源为宿主提供的同步快照。':'待宿主连接原同步结果。');
+      const rows=[['计划衔接',schedule],['当前状态',phase],['最近实际更新时间',connected?stamp(st.syncedAt,'long'):'—'],['数据覆盖截止日',connected?stamp(st.dataThrough,'long'):'—'],['最近手表批次覆盖',coverage],['来源',demo?'本地示例':(st.sourceLabel||'健康数据')]];
+      const desc=demo?'未连接真实数据。':connected?'':'等待数据来源。';
       const notes=!demo&&connected&&!state.hidden?(opts.getHistoricalNotes?.(st)??[]):[];
       const explanation=notes.length?'<details class="stark-history-notes"><summary>历史记录说明（'+notes.length+'）</summary><ul class="stark-upload-files">'+notes.map(n=>'<li><strong>'+esc(n.title)+'</strong><p>'+esc(n.date||'日期未确认')+' · '+esc(n.source||'来源未确认')+'</p>'+(n.description?'<p>'+esc(n.description)+'</p>':'')+(n.estimates?'<p>'+esc(n.estimates)+'</p>':'')+'</li>').join('')+'</ul></details>':'';
-      return '<dl class="stark-source-rows">'+rows.map(([name,value])=>'<dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl><p class="stark-dialog-note">'+desc+'</p>'+explanation+(!demo&&st.phase==='error'?'<div class="stark-form-error" role="status">读取失败，可等待下次更新或重试读取。</div>':'');
+      return '<dl class="stark-source-rows">'+rows.map(([name,value])=>'<dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+(desc?'<p class="stark-dialog-note">'+desc+'</p>':'')+explanation+(!demo&&st.phase==='error'?'<div class="stark-form-error" role="status">读取失败，可等待下次更新或重试读取。</div>':'');
     }
     function sources(){
       modal('数据来源','','<div class="stark-source-content" data-source-content>'+sourceContent()+'</div><section class="stark-upload" aria-label="上传数据"><input type="file" data-upload-input aria-label="选择健康数据文件" accept="'+UPLOAD_ACCEPT+'" multiple hidden><div data-upload-panel></div><div class="stark-modal-foot stark-upload-controls"><button type="button" data-command="select-files" class="stark-button" aria-label="上传数据">'+ico('file')+' 上传数据</button><button type="button" data-command="submit-upload" class="stark-button primary" hidden>提交上传</button><button type="button" data-command="refresh-watch" class="stark-button" hidden>重新读取</button></div></section>','source');
@@ -149,12 +151,13 @@
       const info=dialogBody.querySelector('[data-source-content]'),panel=dialogBody.querySelector('[data-upload-panel]');
       if(!info||!panel)return;info.innerHTML=sourceContent();
       const st=dataState(),canUpload=st.mode==='live'&&!!st.canUpload;
-      let status=upload.busy?'正在提交…':upload.warning||receiptLabel(upload.receipt)||(st.mode==='live'&&!canUpload?'此处可查看同步来源，不支持上传文件。':'');
+      let status=upload.busy?'正在提交…':upload.warning||receiptLabel(upload.receipt)||'';
       if(upload.names.length&&!upload.busy&&!upload.warning)status=canUpload&&upload.files.length?'已选择 '+upload.names.length+' 个文件，尚未提交':'未上传 · 待接入';
       panel.innerHTML=(upload.names.length?'<ul class="stark-upload-files">'+upload.names.map(name=>'<li>'+esc(name)+'</li>').join('')+'</ul>':'')+(status?'<div class="stark-upload-status" role="status">'+esc(status)+(upload.receipt?.receiptId?' <span class="stark-upload-receipt">· 回执 '+esc(upload.receipt.receiptId)+'</span>':'')+'</div>':'');
       const submitButton=dialogBody.querySelector('[data-command="submit-upload"]'),pickButton=dialogBody.querySelector('[data-command="select-files"]'),refreshButton=dialogBody.querySelector('[data-command="refresh-watch"]');
       submitButton.hidden=!canUpload||upload.files.length===0;submitButton.disabled=upload.busy;
-      pickButton.disabled=upload.busy||st.mode==='live'&&!canUpload;refreshButton.hidden=st.mode==='demo'||st.phase==='idle'||st.phase==='loading';
+      pickButton.hidden=!canUpload;pickButton.disabled=upload.busy||!canUpload;refreshButton.hidden=st.mode==='demo'||st.phase==='idle'||st.phase==='loading';
+      const operations=panel.closest('.stark-upload');if(operations){operations.setAttribute('aria-label',canUpload?'上传数据':'数据操作');operations.hidden=!canUpload&&refreshButton.hidden&&!panel.textContent.trim();}
     }
     function selectFiles(){const st=dataState();if(upload.busy||st.mode==='live'&&!st.canUpload)return;dialogBody.querySelector('[data-upload-input]')?.click();}
     function receiveFiles(input){
@@ -316,7 +319,7 @@
     function openHost(route,label){closeDrawer();if(route==='fitness'){openToday();return;}let handled=false;if(typeof opts.onNavigate==='function'){opts.onNavigate({route,label});handled=true;}else{const ev=new CustomEvent('stark-fitness:navigate',{bubbles:true,cancelable:true,detail:{route,label}});handled=!app.dispatchEvent(ev);}
       if(!handled)modal(label,'Agent Workspace  /  HOST','<p class="stark-dialog-note">该入口由原工作台接管。</p><div class="stark-modal-foot"><button type="button" class="stark-button primary" data-command="close">返回健康档案</button></div>','host');
     }
-    function openSearch(){closeDrawer();modal('搜索工作台记录','WORKSPACE  /  PREVIEW','<input class="stark-search-input" type="search" data-search placeholder="搜索页面、分类或任务" aria-label="搜索页面、分类或任务" data-initial-focus><div class="stark-result-list" data-results></div>','search');searchResults('');}
+    function openSearch(){closeDrawer();modal('搜索工作台记录','工作台','<input class="stark-search-input" type="search" data-search placeholder="搜索页面、分类或任务" aria-label="搜索页面、分类或任务" data-initial-focus><div class="stark-result-list" data-results></div>','search');searchResults('');}
     function searchResults(q){const pool=[...Object.entries(TABS).map(([k,n])=>[k,n,'健康档案','tab']),...NAV.filter(([r])=>r!=='fitness').map(([r,l])=>[r,l,'宿主页面','host']),...TASKS.flatMap(([_,rows])=>rows.map(([n])=>['task:'+n,n,'示例任务','host']))];const rows=pool.filter(r=>(r[1]+r[2]).includes(q.trim())).slice(0,10);dialogBody.querySelector('[data-results]').innerHTML=rows.map(([k,n,cat,type])=>'<button class="stark-result" type="button" data-result="'+esc(k)+'" data-result-type="'+type+'" data-label="'+esc(n)+'">'+ico('right')+'<span>'+esc(n)+'</span><small>'+esc(cat)+'</small></button>').join('')||'<small>没有匹配的入口或任务。</small>';}
     async function submit(e){const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();if(form.dataset.form==='body-edit'){await saveBodySlot(form);return;}const data=Object.fromEntries(new FormData(form));const err=form.querySelector('[role=alert]');try{
       if(form.dataset.form==='range'){
@@ -375,7 +378,7 @@
     async function setWatchSnapshot(snapshot){
       if(destroyed)throw new Error('健康档案已经卸载。');
       pushSnapshot=snapshot;
-      if(!hasPushProvider){D.installProvider({sourceLabel:'华为运动健康',loadSnapshot:async()=>pushSnapshot});hasPushProvider=true;}
+      if(!hasPushProvider){D.installProvider({sourceLabel:'健康数据',loadSnapshot:async()=>pushSnapshot});hasPushProvider=true;}
       return await refreshWatch('sync-event');
     }
     const onWatchSync=async e=>{
@@ -399,7 +402,7 @@
     const actions={set,setRange,openDay,openToday,openOverview,openAdd,openBodyEdit,openRange,sources,announce,selectTab};
     app.addEventListener('click',click);app.addEventListener('change',onChange);app.addEventListener('input',onInput);app.addEventListener('submit',submit);app.addEventListener('keydown',onKey);
     dialog.addEventListener('click',onDialogClick);dialog.addEventListener('close',onClose);if(useHash)owner.addEventListener('hashchange',onHash);if(useHash)fromHash(owner.location.hash,true);if(D.subscribe)dataUnsubscribe=D.subscribe(handleDataChange);handleDataChange();if(opts.provider)refreshWatch('mount');
-    function destroy(){destroyed=true;bodyFlow=null;doc.removeEventListener('visibilitychange',onPrivacyVisibility);uploadEpoch++;clearUploadSelection();dataUnsubscribe?.();container.removeEventListener('stark-fitness:watch-sync',onWatchSync);media.removeEventListener('change',onMedia);clearTimeout(timer);if(dialog.open)dialog.close();if(useHash)owner.removeEventListener('hashchange',onHash);app.removeEventListener('click',click);app.removeEventListener('change',onChange);app.removeEventListener('input',onInput);app.removeEventListener('submit',submit);app.removeEventListener('keydown',onKey);dialog.removeEventListener('click',onDialogClick);dialog.removeEventListener('close',onClose);container.replaceChildren();instances.delete(container);}
+    function destroy(){destroyed=true;bodyFlow=null;global.StarkOverview?.dispose?.(root,{preserve:false});global.StarkDay?.dispose?.(root);renderedView=null;doc.removeEventListener('visibilitychange',onPrivacyVisibility);uploadEpoch++;clearUploadSelection();dataUnsubscribe?.();container.removeEventListener('stark-fitness:watch-sync',onWatchSync);media.removeEventListener('change',onMedia);clearTimeout(timer);if(dialog.open)dialog.close();if(useHash)owner.removeEventListener('hashchange',onHash);app.removeEventListener('click',click);app.removeEventListener('change',onChange);app.removeEventListener('input',onInput);app.removeEventListener('submit',submit);app.removeEventListener('keydown',onKey);dialog.removeEventListener('click',onDialogClick);dialog.removeEventListener('close',onClose);container.replaceChildren();instances.delete(container);}
     const instance={getState:()=>{const {data,...publicState}=state;return {...publicState};},openDay,openToday,openOverview,connectProvider,refreshWatch,setWatchSnapshot,completeUpload,destroy};
     instances.set(container,instance);return instance;
   }
@@ -409,7 +412,7 @@
   if(root)mountPrivateArchive(root);
   function mountPrivateArchive(root){
     const D=global.StarkData, requests=new Map(), endpoint='/api/health-archive/';
-    const viewerLabel='华为运动健康与历史记录';
+    const viewerLabel='本机健康档案';
     let instance, disposed=false, denied=false, timer=null, checking=null, candidate=null, cached=null, cachedNotes=[], cachedScope=null;
     const visible=()=>!document.hidden&&global.navigator.onLine!==false;
     const validRevision=r=>typeof r==='string'&&r.length>0&&r.length<=160;

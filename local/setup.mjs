@@ -17,6 +17,9 @@ if(suppliedName!==undefined||suppliedWorkspace!==undefined){
  const rl=createInterface({input:stdin,output:stdout});
  try{c.displayName=(await rl.question('Your display name: ')).trim();c.workspaceName=(await rl.question('Your workspace name: ')).trim()}finally{rl.close()}
 }
+if(existsSync(new URL('../assets/classic/scene-manifest.json',import.meta.url))){c.assetDirectory='assets/classic';c.sceneManifest='assets/classic/scene-manifest.json'}
+const suppliedPort=process.env.STARK_PORT;
+if(suppliedPort!==undefined){if(!/^\d{4,5}$/.test(suppliedPort)||Number(suppliedPort)<1024||Number(suppliedPort)>65535)throw Error('Invalid STARK_PORT');c.port=Number(suppliedPort)}
 c.ownerId='local-'+randomBytes(12).toString('hex');
 c.roomKey='workspace-'+randomBytes(12).toString('hex');
 c.agentToken=randomBytes(32).toString('hex');

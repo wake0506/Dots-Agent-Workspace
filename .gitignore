@@ -8,3 +8,18 @@ node_modules/
 dist/
 *.zip
 *.tar.gz
+
+# Public 2.0 local identity, snapshots and credentials
+**/.siwc-auth/
+**/.daw-workspace.lock
+**/.daw-import-*/
+**/migration-receipt.json
+**/config-*.tmp
+
+__pycache__/
+*.pyc
+
+**/bridge-access.json
+**/bridge-access.json.*.tmp
+
+**/.health-grants/

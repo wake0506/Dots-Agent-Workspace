@@ -186,10 +186,6 @@ details[open]>summary .disclose{transform:rotate(180deg)}
 .toolbar{flex:none}
 .scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
 .content{padding-bottom:40px;min-height:0}
-.health-archive-view{flex:1;min-height:0;min-width:0;overflow:auto}
-.health-archive-frame{display:block;width:100%;height:100%;border:0}
-.health-archive-state{max-width:640px;margin:20px auto;padding:0 16px;color:var(--secondary)}
-.health-archive-state button{margin-top:12px}
 body .shell.railHidden{grid-template-columns:minmax(0,1fr)}
 body .shell.railHidden .rail{display:none}
 body .shell.railHidden .mobile-toggle{display:grid}
@@ -963,9 +959,6 @@ body .shell.hqShell>.rail{
  .hqView .hqRoleModelLine{font-size:11.5px}
 }
 .hqView .hqIdentityStateLight{width:6px;height:6px}
-.hqView .hqPinnedArchive{position:sticky;top:-9px;z-index:2;display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:4px 6px;padding:9px;margin-bottom:4px;border:1px solid #ffffff68;background:var(--glass-active);border-radius:10px;color:var(--hq-ink)}
-.hqView .hqPinnedArchive .hqIcon{width:14px;height:14px}
-.hqView .hqPinnedArchive small{grid-column:1/-1}
 .hqView .hqArchiveHeading{font-weight:650;font-size:14px;margin:14px 0 7px;display:flex;gap:8px;justify-content:space-between;align-items:center}
 .hqView .hqArchiveCount{font-size:12px;font-weight:450;color:var(--hq-muted)}
 .hqView .hqArchiveItem{padding:10px 0;border-bottom:1px solid #92a3b13d;overflow-wrap:anywhere}
@@ -976,7 +969,6 @@ body .shell.hqShell>.rail{
  .hqView .hqWorldStatus{height:24px;min-height:24px;min-width:24px}
  .hqView .hqWorldStatusLight{width:6px;height:6px}
  .hqView .hqRoleIdentityLine{gap:4px 5px}
- .hqView .hqPinnedArchive{top:-6px}
  .hqShell.mobileRail #hqRailExit:not([hidden]){background:rgba(255,255,255,var(--glass-alpha,.555));backdrop-filter:blur(2px) saturate(1.06)}
 }
 @media(prefers-reduced-motion:reduce){.hqView .hqWorldStatusLabel{transition:none!important}.hqView .hqWorldStatusLight,.hqView .hqIdentityStateLight{animation:none!important}}
@@ -1062,7 +1054,6 @@ body .shell.hqShell>.rail{
 .hqView .hqTabsControl .hqControl{flex:0 0 auto;padding-inline:clamp(7px,1.1vw,17px)}
 .hqView .hqRoleList{border-radius:var(--hq-control-radius)}
 .hqView .hqRole{box-sizing:border-box;height:var(--hq-control-height);min-height:var(--hq-control-height);border-radius:calc(var(--hq-control-radius) - 1px)}
-.hqView .hqPinnedArchive{position:relative;top:auto;z-index:auto}
 .hqView .hqRoleTaskSection{padding:7px 5px 10px;border:1px solid #ffffff94;border-radius:13px;background:rgba(255,255,255,.10);margin:8px 0;min-width:0}
 .hqView .hqRoleTaskSection .hqTaskGroup{font-size:12px;line-height:18px;font-weight:650;padding:3px 5px 5px}
 .hqView .hqRoleTaskSection .hqTask{padding:8px 5px}
@@ -1466,6 +1457,108 @@ body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar #openRail{displ
 .stark-chat-status{color:var(--chat-muted);font-size:13px;text-align:center;margin:12px 0}
 .stark-chat-more,.stark-chat-retry{display:block;margin:0 auto 8px}
 .stark-chat-latest{position:absolute;bottom:12px;right:20px;border:1px solid var(--chat-edge);background:#fff;box-shadow:0 2px 12px #1a28321a}
+#taskChatView .stark-chat-latest{position:static;align-self:flex-end;margin:0 14px 4px}
+#shell:not(.hqShell) #rail .brand-row #closeRail{border-radius:50%}
+.content:has(>.tva-page){width:calc(100% - 32px)!important;max-width:none;display:block;padding:14px 0 18px}
+.tva-page{display:flex;flex-direction:column;gap:8px;height:min(780px,calc(100dvh - 110px));min-height:300px;min-width:0}
+.tva-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.tva-pickers,.tva-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.tva-pickers select{max-width:min(270px,40vw);min-width:0;background:white;border:1px solid var(--workspace-edge);border-radius:10px;padding:8px 12px;font:inherit}
+.tva-tools .btn,.tva-pickers .btn{min-height:34px;padding:4px 10px;font-size:12px;border-radius:9px}
+.tva-icon-btn{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--workspace-edge);border-radius:50%;background:#fff;color:var(--text);font-size:18px;line-height:1}
+.tva-icon-btn:disabled{opacity:.45}
+.tva-zoom-label{font-variant-numeric:tabular-nums;font-size:12px;color:var(--secondary);min-width:42px;text-align:center}
+.health-archive-view{flex:1;min-height:0;min-width:0;overflow:auto}
+.health-archive-frame{display:block;width:100%;height:100%;border:0}
+.health-archive-state{max-width:640px;margin:20px auto;padding:0 16px;color:var(--secondary)}
+.health-archive-state button{margin-top:12px}
+.hqView .hqPinnedArchive{position:sticky;top:-9px;z-index:2;display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:4px 6px;padding:9px;margin-bottom:4px;border:1px solid #ffffff68;background:var(--glass-active);border-radius:10px;color:var(--hq-ink)}
+.hqView .hqPinnedArchive .hqIcon{width:14px;height:14px}
+.hqView .hqPinnedArchive small{grid-column:1/-1}
+ .hqView .hqPinnedArchive{top:-6px}
+.hqView .hqPinnedArchive{position:relative;top:auto;z-index:auto}
+.stark-personal-profile :is(.hqTask[aria-selected=true],.hqPinnedArchive){background-color:#edf0f2;border-color:#dfe4e7}
+.tva-stage{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;border:1px solid #303d40;border-radius:16px;background:#141a1c;box-shadow:inset 0 0 42px #0b101244}
+.tva-canvas{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+.tva-canvas::-webkit-scrollbar:horizontal{height:0}
+.tva-canvas::-webkit-scrollbar:vertical{width:7px}
+.tva-canvas::-webkit-scrollbar-thumb{background:#647075;border-radius:7px}
+.tva-scroll-slider{display:block;appearance:none;flex:0 0 13px;width:100%;height:13px;margin:0;cursor:ew-resize;outline-offset:2px;background:transparent;accent-color:#697b7b}
+.tva-scroll-slider[hidden]{display:none!important}
+.tva-scroll-slider::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:#dce3e3}
+.tva-scroll-slider::-webkit-slider-thumb{appearance:none;width:30px;height:12px;border-radius:8px;background:#718381;margin-top:-3px;border:0}
+.tva-scroll-slider::-moz-range-track{height:6px;border-radius:8px;background:#dce3e3}
+.tva-scroll-slider::-moz-range-thumb{width:30px;height:12px;border-radius:8px;background:#718381;border:0}
+.tva-graph{display:block;min-width:100%;min-height:100%;overflow:visible;cursor:default}
+.tva-grid-line{stroke:#293437;stroke-width:.6}
+.tva-day-line{stroke:#384448;stroke-width:.65;stroke-dasharray:2 5}
+.tva-main-axis{stroke:#f4f5f2;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tva-edge{stroke:#f39d4f;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke}
+.tva-edge-merge{stroke-width:2.6}.tva-edge-dependency,.tva-edge.tva-unconfirmed{stroke-dasharray:5 5;stroke-opacity:.70;stroke-width:1.6}
+.tva-node{cursor:pointer;outline:none}.tva-node-hit{fill:transparent;stroke:none}.tva-node-dot{fill:#141a1c;stroke:#f39d4f;stroke-width:2}
+.tva-main-node .tva-node-dot{fill:#e9eeea;stroke:#f4f5f2}.tva-branch-node.tva-tone-verified .tva-node-dot{fill:#f39d4f}.tva-tone-pending .tva-node-dot{stroke-dasharray:2 2;fill:#141a1c}
+.tva-node:focus-visible .tva-node-dot,.tva-node[aria-pressed=true] .tva-node-dot{stroke:#fff4df;stroke-width:3}
+.tva-cluster-count{font:700 9px system-ui,sans-serif;fill:#fff7e9;paint-order:stroke;stroke:#141a1c;stroke-width:1.4}
+.tva-node-tooltip{visibility:hidden;font:500 12px system-ui,sans-serif;fill:#fff4df;pointer-events:none;stroke:#141a1c;stroke-width:3.5;paint-order:stroke}
+.tva-node:hover .tva-node-tooltip,.tva-node:focus-visible .tva-node-tooltip,.tva-node[aria-pressed=true] .tva-node-tooltip{visibility:visible}
+.tva-tick{font:10px system-ui,sans-serif;fill:#adb7b8;pointer-events:none}
+.tva-detail{position:absolute;right:14px;bottom:14px;width:min(410px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:#20292b;color:#f2f4f1;border:1px solid #485458;border-radius:13px;padding:14px;box-shadow:0 10px 28px #0005;display:grid;gap:9px;overflow-wrap:anywhere}
+.tva-detail[hidden]{display:none!important}.tva-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.tva-detail-head strong{font-size:14px}.tva-detail-head button{flex:0 0 auto;min-height:32px;color:#f2f4f1;background:#303a3d;border:1px solid #4b5a5d}
+.tva-detail .workflow-meta,.tva-node-time{font-size:12px;color:#c1cbca}.tva-node-time{font-variant-numeric:tabular-nums}.tva-detail-output{display:grid;gap:6px}.tva-detail-output h3{font-size:13px;margin:4px 0}.tva-output-body{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.tva-node-choice{text-align:left;padding:9px 8px;background:#263134;color:#ecefed;border-radius:7px;border:1px solid #405053;font-size:12px;white-space:normal}
+.tva-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-46px);font-size:14px;color:#b6c2c3;pointer-events:none}
+.tva-corner-note{position:absolute;left:14px;bottom:14px;background:#273235;padding:5px 8px;border-radius:8px;font-size:11px;color:#ced6d5}
+@media(max-width:780px){.content:has(>.tva-page){width:calc(100% - 16px)!important;padding:8px 0}.tva-page{height:calc(100dvh - 85px)}.tva-toolbar{gap:5px}.tva-pickers select{max-width:45vw}.tva-tools .btn{min-height:32px}}
+.agent-preference-dialog{width:min(390px,calc(100vw - 32px));border-radius:16px}
+.agent-preference-dialog h2{font-size:18px;margin:0 0 10px}
+.agent-preference-fields{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;margin:14px 0}
+.agent-preference-fields label{display:grid;gap:6px;font-size:13px;min-width:0}
+.agent-preference-fields select{min-width:0;border:1px solid var(--workspace-edge);border-radius:9px;padding:9px 8px;background:#fff;font:inherit;width:100%}
+.stark-agent-model-settings{white-space:nowrap}
+@media(max-width:430px){.stark-agent-model-settings{font-size:11px;padding-inline:4px}.stark-chat-conversation-head .stark-chat-name{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.local-receipt-card{display:grid;gap:7px;min-width:0;overflow-wrap:anywhere;padding:10px 0!important}
+.local-receipt-card+.local-receipt-card{border-top:1px solid var(--workspace-edge)!important}
+.local-receipt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.local-receipt-tools{display:flex;align-items:center;gap:8px;margin-block:0 6px}
+.local-receipt-tools select{background:#fff;border:1px solid var(--workspace-edge);border-radius:8px;padding:7px 10px;font:inherit}
+.local-receipt-dialog{width:min(680px,calc(100vw - 32px));max-width:none;max-height:min(88dvh,880px);overflow:auto;border-radius:16px}
+.local-receipt-dialog [hidden],#dawLocalPendingBadge[hidden]{display:none!important}
+.local-receipt-dialog h3{font-size:14px;margin:14px 0 7px}
+.local-receipt-dialog .local-receipt-body-text,.local-receipt-dialog .local-receipt-proof{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;background:#f4f6f6;border-radius:10px;line-height:1.5;font-size:13px}
+.local-receipt-dialog .local-receipt-proof p{margin:10px 0 0;font-size:11px}
+.local-receipt-dialog .local-receipt-feedback{display:grid;gap:5px;font-size:13px;margin-top:14px}
+.local-receipt-dialog textarea{resize:vertical;border:1px solid var(--workspace-edge);border-radius:10px;padding:8px;font:inherit}
+.local-receipt-dialog .local-receipt-note{color:var(--secondary);font-size:13px}
+#dawLocalPendingBadge{font-size:10px;white-space:nowrap}
+.stark-agent-composer{flex:0 0 auto;min-width:0;padding:9px clamp(10px,2vw,20px) 10px;border-top:1px solid var(--chat-edge);background:#fff;display:grid;gap:6px}
+.stark-agent-composer [hidden]{display:none!important}
+.stark-agent-mode{display:flex;gap:3px;width:max-content;padding:2px;background:#f1f3f3;border-radius:9px}
+.stark-agent-mode button{min-height:27px;padding:4px 12px;border:0;border-radius:7px;font-size:12px;background:transparent;color:var(--chat-muted)}
+.stark-agent-mode button[aria-pressed="true"]{background:#fff;color:#31595a;box-shadow:0 1px 3px #25363b12;font-weight:650}
+.stark-agent-task-fields{display:flex;gap:8px 14px;flex-wrap:wrap;min-width:0}
+.stark-agent-source{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:11.5px;color:var(--chat-muted)}
+.stark-agent-source button,.stark-agent-message-actions button{min-height:28px;padding:3px 8px;font-size:11px}
+.stark-agent-message-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin-top:3px}
+.stark-agent-authorize{border:1px solid #dce2e3;border-radius:17px;padding:20px;width:min(440px,calc(100% - 32px));color:#253137;background:#fff;box-shadow:0 16px 60px #172b331e}
+.stark-agent-authorize::backdrop{background:#29363b55}
+.stark-agent-authorize h3{margin:0 0 15px;font-size:18px}
+.stark-agent-authorize-text{font-size:14px;line-height:1.5;padding:10px;background:#f1f3f3;border-radius:9px;max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.stark-agent-authorize-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
+.stark-agent-project-label{display:flex;align-items:center;gap:7px;min-width:0;color:var(--chat-muted);font-size:12px;line-height:1.4}
+.stark-agent-project-label select{font:inherit;color:#253137;background:#fff;border:1px solid var(--chat-edge);border-radius:8px;padding:5px 8px;max-width:min(230px,85%);min-width:0;min-height:32px}
+.stark-agent-editor{display:flex;align-items:flex-end;gap:8px;min-width:0}
+.stark-agent-input{min-width:0;flex:1 1 auto;width:100%;min-height:44px;max-height:110px;padding:8px 10px;border:1px solid #dce2e3;border-radius:12px;color:#263137;resize:vertical;font:inherit;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.stark-agent-send{flex:0 0 auto;min-height:42px;padding:8px 14px;border:1px solid #31595a;border-radius:10px;background:#31595a;color:#fff;font:inherit;font-size:13px;font-weight:600}
+.stark-agent-send:hover:not(:disabled){background:#254b4c}
+.stark-agent-composer :is(button,textarea,select):disabled{opacity:.55;cursor:not-allowed}
+.stark-agent-compose-status{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.stark-agent-note{flex:1 1 145px;color:var(--chat-muted);font-size:11.5px;line-height:1.35;overflow-wrap:anywhere;min-height:16px}
+.stark-agent-compose-status .stark-chat-button{min-height:32px;font-size:11.5px;padding:4px 7px}
+.stark-agent-message-state{display:block;max-width:100%;margin:4px 1px 0;color:var(--chat-muted);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.stark-chat-row.outgoing .stark-agent-message-state{text-align:end}
+.stark-agent-message-state[data-state="completed"]{color:#38634b}
+.stark-agent-message-state[data-state="hold"]{color:#7b5d36}
+@media(max-width:780px){.stark-agent-composer{padding:7px 8px;gap:5px}.stark-agent-send{padding-inline:12px}.stark-agent-input{min-height:42px}}
 .stark-chat-role{background:#f8f9fa;border-left:1px solid var(--chat-edge);overflow-y:auto;overscroll-behavior:contain}
 .stark-personal-profile .hqModalHead{display:block;background:#fff;border-radius:0;padding:24px 16px 12px}
 .stark-personal-profile .hqModalIdentity{display:grid;justify-items:center;gap:7px;min-width:0;text-align:center}
@@ -1491,7 +1584,7 @@ body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar #openRail{displ
 .stark-personal-profile .stark-chat-role-body{height:auto;min-height:0;display:flex;flex-direction:column;overflow:visible}
 .stark-personal-profile :is(.hqTaskColumn,.hqModalDetail){height:auto;min-height:0;max-height:none;width:auto;overflow:visible;padding:12px 16px;background:transparent;border:0;overscroll-behavior:auto}
 .stark-personal-profile .hqModalDetail{border-top:1px solid var(--chat-edge);background:#fff}
-.stark-personal-profile :is(.hqTask[aria-selected=true],.hqPinnedArchive){background-color:#edf0f2;border-color:#dfe4e7}
+.stark-personal-profile .hqTask[aria-selected=true]{background-color:#edf0f2;border-color:#dfe4e7}
 .stark-personal-profile :is(.hqTask,.hqRoleTaskSection,.hqWorkProject,.hqDetailTitle,.hqModalIdentity){min-width:0;overflow-wrap:anywhere}
 .stark-chat-drawer{color:#263137;margin:auto 0 auto auto;max-height:100%;height:100%;width:min(400px,100%);border:1px solid var(--chat-edge);border-radius:12px 0 0 12px;padding:8px 0 0;background:#fff}
 .stark-chat-drawer::backdrop{background:#111e2b3d}
@@ -1608,6 +1701,95 @@ body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar #openRail{displ
  #hqModal.stark-personal-profile .hqModalHead{padding:10px 16px 8px}
  #hqModal.stark-personal-profile .stark-chat-profile-avatar{width:56px;height:56px;margin-bottom:1px}
 }
+</style><link rel="stylesheet" href="/assets/local/v2-connection.css"><link rel="stylesheet" href="/assets/local/v2-desktop.css"><link rel="stylesheet" href="/assets/local/v2-ai-chat.css"><style id="daylight-modal-material">
+/* Use the existing Daylight neutral palette for top-layer dialogs, which
+   live outside .shell and otherwise lose its inherited tokens. The HQ
+   scene overlay/rail and ordinary native window controls remain unchanged. */
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog){
+ --workspace-edge:rgba(22,22,24,.12);
+ --workspace-control:rgba(255,255,255,.74);
+ --workspace-fill:rgba(246,246,246,.56);
+ --workspace-card-radius:20px;--workspace-panel-radius:16px;--workspace-control-radius:13px;
+ --workspace-ink:#121214;--text:var(--workspace-ink);--secondary:#505055;
+ --workspace-shadow:inset 0 1px 0 #fff,inset 1px 0 0 #ffffffb3,0 3px 14px #1414160a;
+ color:var(--workspace-ink);border:1px solid var(--workspace-edge);
+ border-radius:var(--workspace-card-radius);background:rgba(255,255,255,.97);
+ box-shadow:inset 0 1px 0 #fff,0 12px 42px #14141619;
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog)::backdrop{
+ background:rgba(20,20,22,.20);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog) :is(h2,h3){
+ letter-spacing:-.015em;color:var(--workspace-ink);
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog) :is(select,input,textarea){
+ border-color:var(--workspace-edge);border-radius:var(--workspace-control-radius);
+ color:var(--workspace-ink);background-color:var(--workspace-control);
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog) :is(.btn,.daw-action:not([data-oai-siwc-button]),#dawPlanIntroGotIt,.daw-ai-actions button){
+ border-radius:var(--workspace-control-radius);
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize) :is(.review-actions,.stark-agent-authorize-actions){
+ justify-content:flex-end;flex-wrap:wrap;gap:8px;
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog) .review-actions .btn{min-width:112px;min-height:42px}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog) :is(.local-receipt-note,.workflow-meta){color:var(--secondary);font-size:13px;line-height:1.45}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog) :is(button,input,select,textarea,summary,a):focus-visible{
+ outline:2px solid #417f82;outline-offset:2px;
+}
+body dialog:is(.agent-preference-dialog,.local-receipt-dialog) :is(h2){font-size:20px;font-weight:650;line-height:1.3;margin:0 0 12px}
+.agent-preference-dialog .agent-preference-fields select{min-height:42px;padding:9px 12px}
+#dawConnectionDialog :is(#dawConnectionClose),#dawAIChatDialog #dawAIChatClose{border-radius:50%;background:var(--workspace-fill);border:1px solid transparent}
+#dawConnectionDialog{max-height:calc(100dvh - 32px)}
+#dawConnectionDialog .daw-connect-section{padding-block:14px;border-color:var(--workspace-edge)}
+#dawConnectionDialog .daw-connect-blurb,.daw-connect-footer{color:var(--secondary)}
+.local-receipt-dialog .local-receipt-body-text,.local-receipt-dialog .local-receipt-proof,.stark-agent-authorize .stark-agent-authorize-text{
+ background:var(--workspace-fill);border:1px solid var(--workspace-edge);border-radius:var(--workspace-panel-radius);box-shadow:var(--workspace-shadow);
+}
+.local-receipt-dialog .local-receipt-proof{box-shadow:none}
+/* The desktop compact rail already exposes its own open/close button;
+   only the mobile layout requires a separate toolbar reopen control. */
+@media(min-width:781px){
+ body #shell.stark-compact-nav:not(.hqShell):not(.railHidden) #main>.toolbar #openRail{display:none!important}
+}
+.local-receipt-dialog[open]{
+ display:flex;flex-direction:column;max-height:min(88dvh,880px);overflow:hidden;min-height:0;
+}
+.local-receipt-dialog[open] > .local-receipt-detail{
+ flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline-end:3px;
+}
+.local-receipt-dialog[open]>:is(h2,.local-receipt-feedback,.local-receipt-note,.review-actions){flex:0 0 auto}
+.local-receipt-dialog[open]> .local-receipt-feedback{margin-top:10px}
+.local-receipt-dialog[open]> .local-receipt-note{margin:8px 0}
+.local-receipt-dialog[open]> .review-actions{padding-top:8px;border-top:1px solid var(--workspace-edge);margin-top:0}
+/* Reflow paired dashboard cards within the actual left column, not
+   the whole workspace. Prevent isolated glyphs and fragmented counts. */
+.stark-activity-left{container-name:activity-ledger;container-type:inline-size}
+@container activity-ledger (max-width:540px){
+ .stark-activity-left .progress-overview>:is(.progress-roles,.progress-active,.progress-materials,.progress-decisions){grid-column:1/-1}
+}
+.stark-activity-left .progress-decisions .section-head h2{font-size:16px}
+.stark-activity-left .progress-decisions .attention-section-head{flex-wrap:wrap}
+.stark-activity-left .progress-decisions .attention-section-head>h3{font-size:13px;line-height:1.4}
+.tva-scroll-slider{border-radius:8px}
+.tva-stage{border-radius:var(--workspace-card-radius)}
+.tva-detail{border-radius:var(--workspace-panel-radius);padding:16px}
+.tva-pickers select,.tva-tools .btn,.tva-pickers .btn,.local-receipt-tools select{border-radius:var(--workspace-control-radius)}
+.tva-scroll-slider::-webkit-slider-runnable-track{background:#e5e7e7}
+.tva-scroll-slider::-webkit-slider-thumb{background:#767e7d}
+.tva-scroll-slider::-moz-range-track{background:#e5e7e7}
+.tva-scroll-slider::-moz-range-thumb{background:#767e7d}
+@media(max-width:475px){
+ body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog){padding:18px;max-height:calc(100dvh - 24px)}
+ body dialog:is(.agent-preference-dialog,.local-receipt-dialog) .review-actions .btn{min-width:0;flex:1 1 100px}
+}
+@media(prefers-reduced-transparency:reduce){
+ body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog){background:#fff}
+ body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog)::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(forced-colors:active){
+ body dialog:is(.agent-preference-dialog,.local-receipt-dialog,.stark-agent-authorize,.review-modal,#dawConnectionDialog,#dawPlanIntroDialog,#dawAIChatDialog){border-color:CanvasText;box-shadow:none}
+}
 </style></head><body>
 <div class="shell" id="shell">
 <aside class="rail" id="rail" aria-label="任务侧栏">
@@ -1615,20 +1797,21 @@ body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar #openRail{displ
  <div class="rail-scroll" id="railScroll">
   <label class="search"><span class="icon" id="searchIcon"></span><input id="search" placeholder="搜索工作台记录" aria-label="搜索工作台记录" autocomplete="off" maxlength="240"></label>
   <nav class="nav" aria-label="主要页面">
-   <button id="hqBtn" type="button"><span class="icon" id="hqIcon"></span><span>Agent Workspace</span></button>
-   <button id="taskChatBtn" type="button"><span class="icon" id="taskChatIcon"></span><span>Chat</span></button>
-   <button id="overviewBtn" type="button"><span class="icon" id="homeIcon"></span><span>动态</span></button>
-   <button id="deliveryBtn" type="button"><span class="icon" id="deliveryIcon"></span><span>交付</span></button>
-   <button id="healthBtn" type="button"><span class="icon" id="healthIcon"></span><span>健康</span></button>
+   <button id="taskChatBtn" type="button"><span class="icon" id="taskChatIcon"></span><span>团队群聊</span></button>
+   <button id="hqBtn" type="button"><span class="icon" id="hqIcon"></span><span>办公室</span></button>
+   <button id="overviewBtn" type="button"><span class="icon" id="homeIcon"></span><span>工作动态</span></button>
+   <button id="tvaBtn" type="button"><span class="icon" id="tvaIcon"></span><span>TVA 时间线</span></button>
+   <button id="deliveryBtn" type="button"><span class="icon" id="deliveryIcon"></span><span>全部交付</span></button>
+   <button id="healthBtn" type="button"><span class="icon" id="healthIcon"></span><span>健康档案</span></button>
   </nav><div id="tasks"></div>
  </div>
- <div class="profile"><span class="avatar" id="installAvatar">—</span><span><span id="installName"></span><br><span id="installWorkspace"></span></span></div>
+ <button class="profile" id="dawConnectionOpen" type="button" aria-haspopup="dialog" aria-controls="dawConnectionDialog" aria-expanded="false" aria-label="打开账户与 Dot 连接设置"><span class="avatar" id="installAvatar">—</span><span class="daw-profile-lines"><span id="installName"></span><span id="installWorkspace"></span><span id="dawConnectionSummary">连接状态待查询</span></span><svg class="daw-profile-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
 </aside>
-<main class="main" id="main"><section id="hqView" class="hqView" aria-label="Agent Workspace 总部" hidden></section>
+<main class="main" id="main"><section id="hqView" class="hqView" aria-label="Agent Workspace 办公室" hidden></section>
  <header class="toolbar top">
   <div class="toolbar-inner">
-   <div class="toolbar-heading"><button id="openRail" class="icon-button mobile-toggle" type="button" aria-label="打开任务侧栏" aria-expanded="false"></button><h1 class="toolbar-title" id="topTitle">Agent Workspace</h1></div>
-   <div class="toolbar-actions"><span class="demo" id="reviewBanner" hidden>合成示例</span><button id="statusToggle" class="sync-button" type="button" aria-label="查看数据同步状态" aria-expanded="false"><i class="lamp" id="lamp"></i><span class="sync-label" id="sync">连接中</span></button><button id="waitingBtn" class="btn" type="button"><span id="waitingLabel">待我确认</span><span id="waitingCount" class="counter">—</span></button></div>
+   <div class="toolbar-heading"><button id="openRail" class="icon-button mobile-toggle" type="button" aria-label="打开任务侧栏" aria-expanded="false"></button><h1 class="toolbar-title" id="topTitle">团队群聊</h1></div>
+   <div class="toolbar-actions"><span class="demo" id="reviewBanner" hidden>合成示例</span><button id="statusToggle" class="sync-button" type="button" aria-label="查看数据同步状态" aria-expanded="false"><i class="lamp" id="lamp"></i><span class="sync-label" id="sync">连接中</span></button><button id="waitingBtn" class="btn" type="button"><span id="waitingLabel">待我确认</span><span id="waitingCount" class="counter">—</span><span id="dawLocalPendingBadge" class="counter" hidden></span></button></div>
   </div>
  </header>
  <div class="sync-panel options" id="statusPanel" hidden><dl><dt>最新任务记录</dt><dd id="recordStamp">—</dd><dt>任务源更新</dt><dd id="writeStamp">—</dd><dt>页面核验</dt><dd id="readStamp">—</dd></dl><button type="button" class="btn" id="refresh">重新读取任务</button></div>
@@ -1637,8 +1820,39 @@ body #shell:has(#healthArchiveView:not([hidden])) #main>.toolbar #openRail{displ
  <section class="health-archive-view" id="healthArchiveView" aria-label="健康档案" tabindex="-1" hidden></section>
  <div class="sr" id="announce" aria-live="polite"></div>
 </main>
-<button type="button" id="hqRailExit" class="icon-button" aria-label="收起总部任务侧栏" hidden></button>
+<button type="button" id="hqRailExit" class="icon-button" aria-label="收起办公室任务侧栏" hidden></button>
 <button type="button" class="rail-shade" id="shade" tabindex="-1" aria-label="关闭任务侧栏" hidden></button>
 </div>
 <dialog class="review-modal" id="decisionDialog" aria-labelledby="decisionTitle"><h2 id="decisionTitle">核对确认范围</h2><div id="decisionContent"></div><div id="decisionNote" class="note" role="status"></div><div class="review-actions"><button class="btn" id="decisionCancel" type="button">取消</button><button class="btn confirm" id="decisionSubmit" type="button" disabled>确认</button></div></dialog>
-<script src="/installation.js"></script><script src="/assets/v18/client.js"></script></body></html>
+<dialog id="dawConnectionDialog" aria-labelledby="dawConnectionTitle">
+ <div class="daw-connection-header"><h2 id="dawConnectionTitle">我的工作区</h2><button id="dawConnectionClose" type="button" aria-label="关闭账户设置">×</button></div>
+ <p class="daw-connect-blurb">无需登录即可使用本地工作台。账户授权与 Agent 桥接独立。</p>
+ <section class="daw-connect-section" aria-label="ChatGPT 账户">
+  <div class="daw-section-title"><h3>ChatGPT 账户</h3><strong id="dawAccountState">状态未知</strong></div>
+  <p class="daw-connection-note" id="dawAccountNote">正在获取登录状态。</p>
+  <div class="daw-plan-status"><strong>ChatGPT 套餐用量</strong><strong id="dawPlanState">待核验</strong></div>
+  <p class="daw-connection-note" id="dawPlanNote">符合授权范围的 AI 请求可使用你的 ChatGPT 套餐或额度；是否可用以官方授权结果为准。</p>
+  <div class="daw-connect-actions"><button type="button" class="daw-action daw-primary" id="dawAccountConnect" data-oai-siwc-button hidden disabled>Continue with ChatGPT</button><button type="button" class="daw-action" id="dawAccountDisconnect" hidden disabled>撤销本应用授权</button><button type="button" class="daw-action" id="dawOpenAIChat" hidden disabled>普通对话</button><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a></div>
+ </section>
+ <section class="daw-connect-section" aria-label="Dot 配对">
+  <div class="daw-section-title"><h3>本机 Agent 桥接</h3><strong id="dawDotState">状态未知</strong></div>
+  <p class="daw-connection-note" id="dawDotNote">正在查询本地配对状态。</p>
+  <div class="daw-connect-actions"><button type="button" id="dawDotPair" class="daw-action daw-primary" hidden disabled>连接我的 Dot</button><button type="button" id="dawDotUnpair" class="daw-action" hidden disabled>解除配对</button></div>
+  <div id="dawPairArea" hidden><textarea readonly id="dawPairInstruction" aria-label="一次性 Dot 配对指令" rows="3" autocomplete="off" spellcheck="false"></textarea><button class="daw-action" type="button" id="dawPairCopy">复制配对指令</button></div>
+ </section>
+ <details class="daw-connect-section" id="dawProfileDetails"><summary>本地个人资料</summary>
+  <p class="daw-connection-note" id="dawProfileNeeded" hidden>首次使用可设置你自己的工作区名称。</p>
+  <form id="dawProfileForm"><label>显示名称<input id="dawProfileName" required maxlength="100" autocomplete="off"></label><label>工作区名称<input id="dawProfileWorkspace" required maxlength="100" autocomplete="off"></label><button type="submit" id="dawProfileSave" class="daw-action">保存本地资料</button><p id="dawProfileFeedback" role="status"></p></form>
+ </details>
+ <div class="daw-connect-footer"><button type="button" id="dawConnectionRefresh" class="daw-action">刷新连接状态</button><p id="dawConnectionFeedback" aria-live="polite"></p></div>
+</dialog>
+<dialog id="dawPlanIntroDialog" aria-labelledby="dawPlanIntroTitle">
+ <div class="daw-plan-welcome"><span class="daw-plan-welcome-label">ChatGPT plan</span><h2 id="dawPlanIntroTitle">You're using your ChatGPT plan</h2><p>本应用中符合授权范围的 AI 请求将使用你的 ChatGPT 套餐或额度。只有你主动发送请求时才会调用 AI；可以随时在 ChatGPT 设置中查看或管理用量。</p><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a><div class="daw-plan-intro-actions"><span id="dawPlanIntroFeedback" role="status"></span><button id="dawPlanIntroGotIt" type="button" class="daw-action daw-primary">Got it</button></div></div>
+</dialog>
+<dialog id="dawAIChatDialog" aria-labelledby="dawAIChatTitle">
+ <header class="daw-ai-header"><h2 id="dawAIChatTitle">ChatGPT 普通对话</h2><button id="dawAIChatClose" type="button" aria-label="关闭普通对话">×</button></header>
+ <p class="daw-ai-description">每条消息独立发送，使用已授权的 ChatGPT 套餐；不会自动附带以前的对话、工作台数据或 Dot 记忆。</p>
+ <div class="daw-ai-history" id="dawAIChatHistory" role="log" aria-label="普通对话历史"><p id="dawAIChatEmpty">正在读取对话记录…</p></div>
+ <form class="daw-ai-compose" id="dawAIChatForm"><textarea id="dawAIChatInput" rows="3" maxlength="8000" aria-label="普通对话消息" placeholder="输入消息…" disabled></textarea><div id="dawAIPlanNotice" class="daw-ai-plan-notice" hidden><strong>Using ChatGPT plan</strong><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a></div><p id="dawAIChatFeedback" aria-live="polite"></p><div class="daw-ai-actions"><button type="button" id="dawAIChatRefresh">刷新记录</button><button type="button" id="dawAIChatForget" hidden>结束本次等待</button><button type="submit" id="dawAIChatSend" disabled>发送</button></div></form>
+</dialog>
+<script src="/installation.js"></script><script src="/assets/v18/client.js"></script><script src="/assets/local/v2-desktop.js"></script><script type="module" src="/assets/local/v2-connection.js"></script><script type="module" src="/assets/local/v2-ai-chat.js"></script></body></html>

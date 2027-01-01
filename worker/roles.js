@@ -201,7 +201,7 @@ async function syncWork(req,env,args,fromTaskEvent=false){
  }
  return {recorded:items.filter(i=>i.status==='recorded').length,duplicates:items.filter(i=>i.status==='duplicate').length,conflicts:items.filter(i=>i.status==='conflict').length,items,roster_checkpoint:items.some(i=>i.status==='conflict')?null:checkpoint?.at??null};
 }
-async function readRoles(req,env,{semanticStatus=false}={}){
+async function readRoles(req,env,{semanticStatus=false,includeHealth=false}={}){
  const s=scope(req,env),now=new Date().toISOString(),B=env.DB,a=[s.owner,s.room];
  // One transactional D1 round trip: consistent assignment/work state.
  const [assigned,tasks,...work]=await B.batch([
@@ -212,7 +212,7 @@ async function readRoles(req,env,{semanticStatus=false}={}){
   // detects even a non-latest/backdated task update, not merely inserts or a
   // max timestamp. The primary key already indexes the scope/work prefix.
   B.prepare("SELECT w.role_key,COUNT(*) AS count,SUM(CASE WHEN w.state IN ('complete','cancelled') THEN 1 ELSE 0 END) AS closed_count,MAX(w.observed_at) AS last_at,SUM((SELECT COUNT(*) FROM role_work_updates u WHERE u.owner_id=w.owner_id AND u.source_room_key=w.source_room_key AND u.work_id=w.id)) AS history_revision FROM role_work w WHERE w.owner_id=? AND w.source_room_key=? GROUP BY w.role_key").bind(...a),
-  B.prepare('SELECT COUNT(*) AS count,MAX(verified_at) AS last_at FROM role_health_records WHERE owner_id=? AND source_room_key=?').bind(...a),
+  includeHealth?B.prepare('SELECT COUNT(*) AS count,MAX(verified_at) AS last_at FROM role_health_records WHERE owner_id=? AND source_room_key=?').bind(...a):B.prepare('SELECT 0 AS count,NULL AS last_at'),
   B.prepare('SELECT observed_at FROM role_roster_checkpoint WHERE owner_id=? AND source_room_key=?').bind(...a),
   B.prepare("SELECT task_id,requested_at,title FROM review_requests WHERE owner_id=? AND source_room_key=? AND status='pending' AND (expires_at IS NULL OR expires_at>?) ORDER BY requested_at DESC").bind(...a,now)
  ]);
@@ -247,7 +247,7 @@ async function readRoles(req,env,{semanticStatus=false}={}){
    const effective=x.state==='error'?'error':x.valid_until&&x.valid_until>now?x.state:'unknown';
    return {work_id:x.id,task_id:x.task_id??null,task_title:taskTitles.get(x.task_id)??null,dynamic_role:x.dynamic_role,summary:x.summary,state:x.state,effective_status:effective,status_label:effective==='working'?'正在工作':effective==='waiting'?'等待':effective==='error'?'异常':'同步待确认',observed_at:x.observed_at,valid_until:x.valid_until??null};
   });
-  return {role_key:k,active_works,current_executions,closed_work_count:Number(count?.closed_count||0),fixed_role:env.LOCAL_ROLE_SETTINGS?.[k]?.job||null,dynamic_role:chosen?.dynamic_role??(review?map.get(review.task_id)?.dynamic_role??review.title:null),status,legacy_status:legacy,effective_status:effective,status_reason:reason,status_label:semanticStatus&&effective==='unknown'?'同步待确认':label,status_as_of:chosen?.observed_at??asOf,status_valid_until:chosen?.valid_until??null,stale_work_count:expired.length,active_work_count:open.length,history_count:Number(count?.count||0),history_revision:Number(count?.history_revision||0),health_record_count:k==='captain'?Number(h.count||0):0,health_revision:k==='captain'?Number(h.count||0):0}
+  return {role_key:k,active_works,current_executions,closed_work_count:Number(count?.closed_count||0),fixed_role:env.LOCAL_ROLE_SETTINGS?.[k]?.job||null,dynamic_role:chosen?.dynamic_role??(review?map.get(review.task_id)?.dynamic_role??review.title:null),status,legacy_status:legacy,effective_status:effective,status_reason:reason,status_label:semanticStatus&&effective==='unknown'?'同步待确认':label,status_as_of:chosen?.observed_at??asOf,status_valid_until:chosen?.valid_until??null,stale_work_count:expired.length,active_work_count:open.length,history_count:Number(count?.count||0),history_revision:Number(count?.history_revision||0),...(includeHealth?{health_record_count:k==='captain'?Number(h.count||0):0,health_revision:k==='captain'?Number(h.count||0):0}:{})}
  });
  return {role_status_contract:2,roles,assignments:assignmentRows,synced_at:[certified,h.last_at,...counts.map(x=>x.last_at)].filter(Boolean).sort().at(-1)||null};
 }
@@ -414,7 +414,7 @@ export async function roleRoute(req,env){
  if(u.pathname!=='/api/roles'&&!u.pathname.startsWith('/api/roles/'))return null;
  try{
   scope(req,env);if(req.method!=='GET')fail('METHOD_NOT_ALLOWED',405);
-  if(u.pathname==='/api/roles'){only(params(u),[]);return json(await readRoles(req,env))}
+  if(u.pathname==='/api/roles'){only(params(u),[]);return json(await readRoles(req,env,{includeHealth:true}))}
   const m=u.pathname.match(/^\/api\/roles\/([a-z]+)\/(history|health)$/);if(!m)fail('NOT_FOUND',404);
   return json(await historyPage(req,env,m[1],params(u),m[2]==='health'));
  }catch(e){const x=err(e);return json({error:x.error},x.status)}

@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const source=readFileSync(new URL('../frontend/client.js',import.meta.url),'utf8');
+const fixture=vm.createContext({window:{STARK_INSTALLATION:{}},TextEncoder});
+const prefix=source.slice(0,source.indexOf('const starkChat='));
+const pref=source.slice(source.indexOf('const agentPrefEfforts='),source.indexOf('const agentPreferenceUI='));
+const receipts=source.slice(source.indexOf('const localReceiptHash='),source.indexOf('const localFeedSlot='));
+vm.runInContext(prefix+receipts+pref+'\nglobalThis.api={localReceiptPage,localReportValid,localReviewValid,localReportMatchesReview,localDecisionReceipt,agentPreferenceView}',fixture);
+const {localReceiptPage,localReportValid,localReviewValid,localReportMatchesReview,localDecisionReceipt,agentPreferenceView}=fixture.api;
+const hash=x=>x.repeat(64);
+const id=n=>'12345678-1234-1234-1234-123456789ab'+n;
+const at='2027-01-01T12:00:00.000Z';
+const report={id:hash('a'),sequence:1,source_kind:'local_agent_receipt',source_channel:'local',source_message_id:null,section_key:'whole',assignment_state:'assigned',title:'Fixture title',summary:'Fixture summary',stored_at:at,verified_at:at,delivered_at:at,viewed_at:null,attachments_count:0,request_id:id(1),task_id:'rq_'+'a'.repeat(48),work_id:id(2),role_key:'peter',evidence_receipt_id:id(3),lineage_id:hash('a'),revision:1,previous_review_id:null,content_hash:hash('b'),body:'<!synthetic exact text>',attachments:[]};
+const review={id:hash('c'),sequence:1,source_kind:'local_agent_review',source_channel:'local',source_message_id:null,source_request_id:report.request_id,task_id:report.task_id,role_key:report.role_key,work_id:report.work_id,report_id:report.id,content_hash:report.content_hash,revision:1,lineage_id:report.lineage_id,previous_review_id:null,title:'Fixture review',decision:'Accept fixture?',scope:'Only local test',requested_at:at,expires_at:null,verified_at:at,stored_at:at,requires_native_approval:false,request_hash:hash('d'),status:'pending',can_decide:true,decided_at:null,decision_verified_at:null,decision_source:null,decision_source_id:null,receipt_id:null,feedback:null};
+test('local owner review matches exact same report, role, task, work, lineage and revision',()=>{
+ assert.equal(localReportValid(report,true),true);
+ assert.equal(localReviewValid(review),true);
+ assert.equal(localReportMatchesReview(report,review),true);
+ for(const patch of [{content_hash:hash('f')},{work_id:id(4)},{role_key:'jarvis'},{revision:2,previous_review_id:hash('e')},{source_message_id:'fake-native'}])assert.equal(localReportMatchesReview({...report,...patch},review),false);
+ assert.equal(localReviewValid({...review,requires_native_approval:true}),false);
+ assert.equal(localReviewValid({...review,status:'approved'}),false);
+ assert.equal(localReportValid({...report,attachments:[{url:'https://example.invalid'}]},true),false);
+});
+test('actual local decision receipt verifies exact decision, report hash, revision and feedback',()=>{
+ const yes={...review,status:'approved',can_decide:false,decided_at:at,decision_verified_at:at,decision_source:'site_owner',receipt_id:hash('e')};
+ const no={...yes,status:'rejected',feedback:'Revise'};
+ assert.equal(localDecisionReceipt(yes,review,'approve',''),true);
+ assert.equal(localDecisionReceipt(no,review,'reject','Revise'),true);
+ for(const r of [{...yes,receipt_id:null},{...yes,request_hash:hash('f')},{...yes,revision:2,previous_review_id:hash('e')},{...no,feedback:'Changed'}])assert.equal(localDecisionReceipt(r,review,'approve',''),false);
+ assert.equal(localDecisionReceipt(no,review,'reject','Different'),false);
+});
+test('independent cursor and count preserve exact local source ordering',()=>{
+ const page=localReceiptPage({requests:[{...review,sequence:5}],next_cursor:5,total_count:7},'review',null,1);assert.equal(page.total,7);assert.equal(page.cursor,5);
+ assert.throws(()=>localReceiptPage({requests:[review],next_cursor:9,total_count:1},'review',null,1));
+ assert.throws(()=>localReceiptPage({requests:[review],next_cursor:null,total_count:0},'review',null,1));
+ assert.throws(()=>localReceiptPage({requests:[review],next_cursor:null,total_count:2},'review',1,1));
+ assert.throws(()=>localReceiptPage({requests:[{...review,source_message_id:'fake'}],next_cursor:null},'review',null,1));
+});
+test('role preference exposes only actual requested model/effort combinations reported for this role and epoch',()=>{
+ const base={workspaceId:'ws_'+'a'.repeat(48),bindingEpoch:id(1),roleKey:'peter',capabilityState:'reported',capabilityHash:hash('a'),observedAt:at,models:[{name:'actual-fixture-model',efforts:[null,'high']}],preference:null};
+ const actual={...base,preference:{model:'actual-fixture-model',effort:'high',status:'requested',updatedAt:at,preferenceHash:hash('b')}};
+ assert.equal(agentPreferenceView(actual,'peter'),actual);
+ assert.throws(()=>agentPreferenceView(actual,'jarvis'));
+ assert.throws(()=>agentPreferenceView({...base,models:[{name:'fake-fixture',efforts:['imagined-effort']}]},'peter'));
+ assert.throws(()=>agentPreferenceView({...actual,preference:{...actual.preference,effort:'ultra'}},'peter'));
+ assert.throws(()=>agentPreferenceView({...base,capabilityState:'stale'},'peter'));
+ const stale={...actual,capabilityState:'stale',capabilityHash:null,models:[],preference:{...actual.preference,status:'stale'}};
+ assert.equal(agentPreferenceView(stale,'peter'),stale);
+});

@@ -43,22 +43,23 @@
     let insight=days?scope+days+'<strong>'+num(cur.trainingDays)+'</strong> 天。':scope+'缺少完整训练记录。';
     if(finite(diff)&&g.trainingN>0&&g.restN>0)insight+='训练日比休息日日均'+(diff<0?'少':'多')+'走 <strong>'+num(Math.abs(diff))+'</strong> 步。';
     const label=state.tab&&state.tab!=='overview'?tabs[state.tab]:null;
-    const h=label?label+'档案':greeting()+'，茁阳';
-    const note=label?span(cur.start,cur.end)+' · '+cur.dayCount+' 天':insight;
+    const h=label?label+'档案':'健康总览';
+    const note=label||!days?span(cur.start,cur.end)+' · '+cur.dayCount+' 天':insight;
     const entry=state.tab==='body'&&state.canEditBody?'<button type="button" class="sf-button ov-add" data-edit-body>'+icon('edit',16)+'编辑资料</button>':state.tab==='body'&&state.canWrite===false?'':'<button type="button" class="sf-button ov-add" data-add>'+icon('plus',16)+'添加记录</button>';
     return '<header class="ov-hero"><div class="ov-hero-copy"><h1>'+x(h)+'</h1><p class="ov-insight">'+note+'</p></div><div class="ov-tools"><div class="sf-segment ov-period" role="group" aria-label="时间范围">'+[7,30,90].map(n=>'<button type="button" data-period="'+n+'" aria-pressed="'+(state.range===n)+'" class="'+(state.range===n?'active is-active':'')+'">近 '+n+' 天</button>').join('')+'</div><button type="button" data-custom class="sf-button ov-custom" aria-label="自定义日期范围">'+icon('calendar',16)+'<span>'+span(cur.start,cur.end)+'</span>'+icon('chevron',12)+'</button>'+entry+'</div></header>';
   }
-  function kpis(cur,prev,D){
+  function kpis(cur,prev,D,keys=['steps','training','nutrition','sleep']){
     const d=cur.days,cov=cur.coverage,old=prev.coverage||{},trValid=cov.training===cur.dayCount&&old.training===prev.dayCount;
     const sdiff=finite(cur.avgSteps)&&finite(prev.avgSteps)?cur.avgSteps-prev.avgSteps:null;
     const sfoot=cov.stepsPartial?'含部分记录 '+cov.stepsPartial+' 天':(cov.steps===cur.dayCount&&old.steps===prev.dayCount)?'较前 '+cur.dayCount+' 天日均':'有效日 '+cov.steps+' / '+cur.dayCount;
     const trfoot=trValid?'较前 '+cur.dayCount+' 天':'完整训练日 '+cov.training+' / '+cur.dayCount;
-    return '<section class="sf-kpis ov-kpis" aria-label="区间核心指标">'+[
+    const cards=[
       kpi({key:'steps',label:cov.stepsPartial?'已记录平均步数':'日均步数',value:val(cur.avgSteps,'步'),art:spark(d.map(v=>v.steps)),foot:sfoot,tail:!cov.stepsPartial&&!old.stepsPartial&&cov.steps===cur.dayCount&&old.steps===prev.dayCount?signed(sdiff,' 步'):num(cur.avgSteps)+' 步 / 有效日',go:'overview'}),
       kpi({key:'training',label:'训练时长',value:val(cur.totalTrainingMinutes,'分钟'),art:spark(d.map(v=>v.trainingMinutes),'bar'),foot:trfoot,tail:trValid&&finite(cur.totalTrainingMinutes)&&finite(prev.totalTrainingMinutes)?signed(cur.totalTrainingMinutes-prev.totalTrainingMinutes,' 分钟'):(finite(cur.trainingSessions)?num(cur.trainingSessions)+' 次已记录':'无有效记录'),go:'training'}),
       kpi({key:'nutrition',label:'日均摄入',value:val(cur.avgIntakeKcal,'kcal'),art:foodArt(),foot:'完整饮食日',tail:cov.diet+' / '+cur.dayCount+' 天',go:'nutrition'}),
       kpi({key:'sleep',label:cov.sleepPartial?'已记录平均睡眠':'平均睡眠',value:sleepVal(cur.avgSleepMinutes),art:D.isDemo?ring(cur.avgSleepMinutes):spark(d.map(v=>v.sleepMinutes)),foot:D.isDemo?'示例目标 8 小时':cov.sleepPartial?'含部分夜晚 '+cov.sleepPartial:'有效夜晚',tail:D.isDemo?(finite(cur.avgSleepMinutes)?num(100*cur.avgSleepMinutes/480)+'%':'—'):(cov.sleep+' / '+cur.dayCount+' 晚'),go:'sleep'})
-    ].join('')+'</section>';
+     ];const lookup=Object.fromEntries(['steps','training','nutrition','sleep'].map((k,i)=>[k,cards[i]]));
+    return '<section class="sf-kpis ov-kpis" aria-label="区间核心指标">'+keys.map(k=>lookup[k]).filter(Boolean).join('')+'</section>';
   }
   const seriesColors={current:'#008c8c',prior:'#b2bdbf',intake:'#a8b6ba',expenditure:'#008c8c',deficit:'#008c8c',strength:'#008c8c',protein:'#9ab9b8',median:'#008c8c',goal:'#899698',estimate:'#6a9f9b','active-observed':'#9fbdb7','partial-intake':'#a8b6ba'};
   const seriesLabels={current:'本期',prior:'上期',intake:'摄入',expenditure:'总消耗',deficit:'热量缺口',strength:'最高记录负重',protein:'单日摄入',median:'近7日中位数'};
@@ -302,7 +303,7 @@
     const ws=[['restingHR','静息心率','bpm','heart'],['hrv','夜间 HRV','ms','pulse'],['spo2','血氧饱和度','%','drop']];
     const st=state.sync||D.getSyncState?.()||{},lastWatch=cur.days.filter(d=>['synced','partial'].includes(d.watchStatus)).at(-1);
     const syncedDate=st.syncedAt?new Date(st.syncedAt):null,validSync=syncedDate&&!isNaN(syncedDate.valueOf()),syncTime=validSync?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(syncedDate):null;
-    const watchLabel=D.isDemo?'华为 09:30 · 待接入':st.sourceLabel||'手表记录',watchStatus=D.isDemo?'示例':st.stale?'上次 '+(syncTime||'—'):syncTime?'同步 '+syncTime:lastWatch?'截至 '+md(lastWatch.date):'待接入';
+    const watchLabel=D.isDemo?'待接入':st.sourceLabel||'手表记录',watchStatus=D.isDemo?'示例':st.stale?'上次 '+(syncTime||'—'):syncTime?'同步 '+syncTime:lastWatch?'截至 '+md(lastWatch.date):'待接入';
     return '<section class="ov-bottom" aria-label="区间分析"><article class="sf-card ov-analysis ov-training">'+cardHead('训练构成','时长占比','training')+stack(mix)+rows(mix)+(mix.length?'':'<p class="ov-empty">暂无训练项目</p>')+foot('clock',f)+'</article><article class="sf-card ov-analysis ov-nutrition">'+cardHead('日均营养摄入','供能占比','nutrition')+stack(mac)+rows(mac)+foot('calendar',dietFoot)+'</article><article class="sf-card ov-analysis ov-watch">'+cardHead('手表指标','已记录均值（含部分）')+'<ul class="ov-watch-list">'+ws.map(([k,label,unit,ic],i)=>'<li><span>'+icon(ic,17)+label+'</span>'+spark(cur.days.map(d=>d[k]),'line',i>0)+'<span class="ov-watch-val"><b>'+num(cur.watch[k],k==='spo2'?1:0)+'</b><small>'+unit+'</small></span></li>').join('')+'</ul><footer class="ov-foot ov-watch-foot"><span>'+icon('watch',15)+x(watchLabel)+'</span><button type="button" data-sources class="ov-sub-link">'+x(watchStatus)+'</button></footer></article></section>';
   }
   // Each concentric ring represents a measured share, on its own 0–100 scale.
@@ -368,13 +369,67 @@
     const left=cal?cal.render(D,state,cur,t):list;
     return '<section class="sf-kpis ov-kpis ov-drill-kpis">'+cards.join('')+'</section><section class="ov-main ov-drill" data-topic="'+x(t)+'">'+left+'<article class="sf-card ov-analysis ov-drill-side">'+cardHead(chartHead,chartSub)+right+'</article>'+(cal?list:'')+'</section>';
   }
-  const active=new WeakMap();
+  // Daylight arrangement uses the same validated public adapter and six
+  // trend series. Missing energy dates break lines instead of being zero.
+  function daylightEnergyGraphic(cur,W=640,H=148){
+    const L=54,R=14,T=12,B=22,days=cur.days||[],points=days.map(d=>({date:d.date,values:{intake:completeIntake(d),expenditure:completeExpenditure(d)}}));
+    const keys=['expenditure','intake'],palette={expenditure:'#355f82',intake:'#91561f'},freq=Math.max(1,Math.ceil(points.length/6));
+    const measured=points.some(p=>keys.some(k=>finite(p.values[k])));
+    if(!measured)return '<div class="ov-daylight-energy-chart ov-daylight-empty">暂无记录</div>';
+    const scale=axisScale(points,'energy',keys),dx=i=>points.length===1?(W+L-R)/2:L+(W-L-R)*i/(points.length-1),dy=v=>T+(H-T-B)*(scale.high-v)/(scale.high-scale.low);
+    let paths=scale.ticks.map(t=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+dy(t)+'" y2="'+dy(t)+'" stroke="#8c9b9f" stroke-dasharray="3 4" opacity=".38"/><text x="'+(L-9)+'" y="'+(dy(t)+3)+'" text-anchor="end" class="ov-daylight-axis">'+x(num(t))+'</text>').join('');
+    for(const key of keys){let d='',dots='',previous=false;for(let i=0;i<points.length;i++){const v=points[i].values[key];if(!finite(v)){previous=false;continue;}const px=dx(i),py=dy(v);d+=(previous?' L ':' M ')+px.toFixed(2)+' '+py.toFixed(2);dots+='<circle cx="'+px.toFixed(2)+'" cy="'+py.toFixed(2)+'" r="2.2" fill="'+palette[key]+'"><title>'+x(points[i].date+' · '+seriesLabels[key]+' '+num(v)+' kcal')+'</title></circle>';previous=true;}
+      if(d)paths+='<path d="'+d+'" stroke="'+palette[key]+'" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>'+dots;
+    }
+    for(let i=0;i<points.length;i++)if(i===0||i===points.length-1||i%freq===0)paths+='<text x="'+dx(i)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===points.length-1?'end':'middle')+'" class="ov-daylight-axis">'+x(mds(points[i].date))+'</text>';
+    return '<div class="ov-daylight-energy-chart" role="region" aria-label="每日完整摄入与总消耗趋势"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="蓝线总消耗、棕线摄入">'+paths+'</svg></div>';
+  }
+  function daylightEnergy(cur){
+    const intake=avg(cur.days.map(completeIntake)),out=avg(cur.days.map(completeExpenditure));
+    return '<section class="sf-card ov-daylight-energy">'+cardHead('热量收支','')+
+      '<div class="ov-daylight-energy-summary"><div><small><i style="background:#355f82"></i>日均消耗</small>'+val(out,'kcal')+'</div><div><small><i style="background:#91561f"></i>日均摄入</small>'+val(intake,'kcal')+'</div></div>'+daylightEnergyGraphic(cur)+'</section>';
+  }
+  function daylightRecent(cur){
+    const newest=cur.days.flatMap(day=>(day.workouts||[]).map(w=>({day,w}))).sort((a,b)=>b.day.date.localeCompare(a.day.date)||String(b.w.timestamp||b.w.start||b.w.startTime||'').localeCompare(String(a.w.timestamp||a.w.start||a.w.startTime||''))||String(a.w.id||'').localeCompare(String(b.w.id||''))).slice(0,3);
+    const rec=newest.map(({day,w})=>({iso:day.date,name:w.name||'运动记录',caption:md(day.date)+(w.startTime?' · '+w.startTime:''),amount:finite(w.minutes)?num(w.minutes,1)+' 分钟':'—'}));
+    return '<section class="sf-card ov-daylight-recent">'+cardHead('最近训练','全部记录','training')+detailRows(rec)+'</section>';
+  }
+  function daylightOverview(D,state,cur,prev,trendData){
+    return '<div class="ov-daylight"><div class="ov-daylight-top">'+trend(cur,prev,state,trendData)+kpis(cur,prev,D,['sleep','training'])+'</div><div class="ov-daylight-mid">'+daylightEnergy(cur)+daylightRecent(cur)+'</div><div class="ov-daylight-lower"><div class="ov-daylight-left">'+kpis(cur,prev,D,['steps','nutrition'])+bottom(cur,D,state)+'</div>'+calendar(D,state,cur)+'</div></div>';
+  }
+  function fitDaylightEnergy(root,cur,signal){
+    const plot=root.querySelector('.ov-daylight-energy-chart:not(.ov-daylight-empty)');
+    if(!plot)return;
+    let last='';
+    const draw=()=>{
+      if(signal.aborted||!plot.isConnected||!plot.clientWidth)return;
+      const W=Math.max(300,Math.floor(plot.clientWidth)),token=parseInt(getComputedStyle(plot).getPropertyValue('--energy-chart-height'),10),H=Number.isFinite(token)&&token>=96?token:148,key=W+'x'+H;
+      if(last===key)return;last=key;
+      const fresh=document.createElement('div');fresh.innerHTML=daylightEnergyGraphic(cur,W,H);const svg=fresh.querySelector('svg');
+      if(svg)plot.replaceChildren(svg);
+    };
+    draw();
+    const ro=typeof ResizeObserver==='function'?new ResizeObserver(draw):null;ro?.observe(plot);
+    window.addEventListener('resize',draw,{signal});
+    signal.addEventListener('abort',()=>ro?.disconnect(),{once:true});
+  }
+  const active=new WeakMap(),pausedPosition=new WeakMap();
+  function tearDown(root,old){if(old){old.abort.abort();old.chart?.destroy();active.delete(root);}}
+  // A real view unmount releases observers and handlers while retaining only
+  // the previous same-range chart index, not its detached DOM or listeners.
+  function dispose(root,{preserve=true}={}){
+    const old=active.get(root);
+    if(preserve&&old?.chart&&old.rangeKey){const index=old.chart.getIndex();if(Number.isFinite(index))pausedPosition.set(root,{rangeKey:old.rangeKey,index});else pausedPosition.delete(root);}
+    else if(old||!preserve)pausedPosition.delete(root);
+    tearDown(root,old);
+  }
   function render(root,state,actions){
-    const old=active.get(root);const savedIndex=old?.chart?.getIndex();if(old){old.abort.abort();old.chart?.destroy();}
+    const old=active.get(root),prior=old?{rangeKey:old.rangeKey,index:old.chart?.getIndex()}:pausedPosition.get(root);pausedPosition.delete(root);tearDown(root,old);
     const ac=new AbortController(),opts={signal:ac.signal},b=bounds(state),{D,cur,prev}=b,isTop=(!state.tab||state.tab==='overview'),trendData=isTop?buildTrendData(D,state,cur,prev):null;
     if(state.hidden){root.innerHTML='<section class="sf-card ov-empty">个人健康数据已隐藏</section>';active.set(root,{abort:ac,chart:null});return;}
-    root.innerHTML='<div class="ov-view">'+hero(cur,state)+(isTop?kpis(cur,prev,D)+'<div class="ov-main">'+trend(cur,prev,state,trendData)+calendar(D,state,cur)+'</div>'+bottom(cur,D,state):drill(cur,state,D))+'</div>';
-    const rangeKey=cur.start+'|'+cur.end,chart=isTop?drawChart(root,cur,prev,state,old?.rangeKey===rangeKey?savedIndex:null,trendData):null; active.set(root,{abort:ac,chart,rangeKey});
+    root.innerHTML='<div class="ov-view">'+hero(cur,state)+(isTop?daylightOverview(D,state,cur,prev,trendData):drill(cur,state,D))+'</div>';
+    const rangeKey=cur.start+'|'+cur.end,chart=isTop?drawChart(root,cur,prev,state,prior?.rangeKey===rangeKey?prior.index:null,trendData):null; active.set(root,{abort:ac,chart,rangeKey});
+    if(isTop)fitDaylightEnergy(root,cur,ac.signal);
     const selG=el=>el?.closest?.('[data-group]');
     function tip(el){
       if(!chart)return;const box=root.querySelector('.ov-chart-tip');if(!box)return;
@@ -416,5 +471,5 @@
       else if('group'in a&&chart){const p=chart.points[Number(a.group)];if(p)actions.openDay(p.date);}
     },opts);
   }
-  host.StarkOverview=Object.freeze({render});
+  host.StarkOverview=Object.freeze({render,dispose});
 })(window);

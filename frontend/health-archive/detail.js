@@ -152,8 +152,9 @@
     pick(peak);el.addEventListener('pointermove',e=>{let box=svg.getBoundingClientRect();if(!box.width)return;const t=(e.clientX-box.left)/box.width*707;let k=0;for(let i=1;i<points.length;i++)if(Math.abs(points[i].x-t)<Math.abs(points[k].x-t))k=i;if(k!==at)pick(k);},{signal:sig});
     el.addEventListener('pointerleave',()=>pick(peak),{signal:sig});el.addEventListener('keydown',e=>{const x=({'ArrowLeft':Math.max(0,at-1),'ArrowRight':Math.min(points.length-1,at+1),'Home':0,'End':points.length-1})[e.key];if(x!==undefined){e.preventDefault();pick(x);}},{signal:sig});
   }
+  function dispose(root){const old=binding.get(root);if(old){old.abort();binding.delete(root);}}
   function render(root,state,actions){
-    const old=binding.get(root);if(old)old.abort();const ctl=new AbortController();binding.set(root,ctl);
+    dispose(root);const ctl=new AbortController();binding.set(root,ctl);
     if(state.hidden){root.innerHTML='<section class="sf-card day-empty-panel">'+icon('lock',24)+'<p>健康数据已隐藏</p></section>';return;}
     const D=state.data||global.StarkData;const date=/^\d{4}-\d{2}-\d{2}$/.test(state.date||'')?state.date:D.TODAY;const day=D.getDay(date);const filter=['meal','workout'].includes(state.detailFilter)?state.detailFilter:'all';
     const chronologyRows=sortTimeline(day.timeline,day.date), rows=chronologyRows.filter(x=>filter==='all'||x.type===filter);const selected=rows.find(x=>x.id===state.detailSelectedId)||rows.find(x=>x.type==='workout')||rows[0]||null;
@@ -169,5 +170,5 @@
       if(e.detail===0&&['pick','filter','workout-tab','nutrition-tab'].includes(k))queueMicrotask(()=>{[...root.querySelectorAll('[data-day-action]')].find(n=>n.dataset.dayAction===k&&n.dataset.value===v)?.focus({preventScroll:true});});
     },{signal:ctl.signal});
   }
-  global.StarkDay={render};
+  global.StarkDay={render,dispose};
 })(window);

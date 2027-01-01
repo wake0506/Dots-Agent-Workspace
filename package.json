@@ -1,16 +1,21 @@
 {
-  "name": "stark-office",
-  "version": "1.2.0",
+  "name": "dots-agent-workspace",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.16.0"
   },
   "scripts": {
     "setup": "node local/setup.mjs",
     "start": "node local/server.mjs",
     "test": "node --test local/*.test.mjs",
     "agent": "node local/agent-client.mjs",
-    "scene:demo": "node local/create-neutral-scene.mjs"
-  }
+    "scene:demo": "node local/create-neutral-scene.mjs",
+    "migrate": "node local/migrate.mjs",
+    "bridge": "node local/bridge-client.mjs",
+    "health": "node local/health-client.mjs"
+  },
+  "main": "desktop/main.cjs",
+  "productName": "Dots Agent Workspace"
 }

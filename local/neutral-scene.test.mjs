@@ -18,11 +18,13 @@ test('original neutral sample, own hashes, exact GLB range, portable collision a
   assert.equal(app.sceneReady,true);assert.equal(app.db.prepare('SELECT COUNT(*) n FROM tasks').get().n,0);
   const root='http://127.0.0.1:'+c.port;
   let zipReads=0,rawReads=0,failZip=false;
+  let cookie='';
   const fetcher=(url,opts={})=>{
    if(url.startsWith('/assets/local-gzip/')){zipReads++;if(failZip)return Promise.resolve(new Response('synthetic failure',{status:503}));}
    if(url.endsWith('.glb'))rawReads++;
-   return app.fetchLocal(new Request(root+url,{...opts,headers:{host:'127.0.0.1:'+c.port,...Object.fromEntries(new Headers(opts.headers))}}));
-  };
+   return app.fetchLocal(new Request(root+url,{...opts,headers:{host:'127.0.0.1:'+c.port,...(cookie?{cookie}:{}),...Object.fromEntries(new Headers(opts.headers))}}));
+  }
+  const claim=await fetcher('/session/claim',{method:'POST',headers:{origin:root,'sec-fetch-site':'same-origin','content-type':'application/json'},body:JSON.stringify({nonce:app.session.issue()})});assert.equal(claim.status,200);cookie=claim.headers.get('set-cookie').split(';')[0];;
   const served=await (await fetcher('/assets/v18/scene-manifest.json')).json();
   assert.equal(served.compression.version,1);assert.ok(served.compression.resources[manifest.interior.sha256]);
   for(const s of new Map(['interior','surround','window','viewer','lite','liteDay'].map(k=>[manifest[k].url,manifest[k]])).values()){
