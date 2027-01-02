@@ -1,0 +1,46 @@
+{
+  "displayName": "",
+  "workspaceName": "",
+  "roles": {
+    "jarvis": {
+      "name": "Coordinator",
+      "job": ""
+    },
+    "captain": {
+      "name": "Agent 1",
+      "job": ""
+    },
+    "peter": {
+      "name": "Agent 2",
+      "job": ""
+    },
+    "banner": {
+      "name": "Agent 3",
+      "job": ""
+    },
+    "hawkeye": {
+      "name": "Agent 4",
+      "job": ""
+    },
+    "widow": {
+      "name": "Agent 5",
+      "job": ""
+    },
+    "reed": {
+      "name": "Agent 6",
+      "job": ""
+    }
+  },
+  "chatUrl": "",
+  "port": 4174,
+  "assetDirectory": "assets",
+  "sceneManifest": "",
+  "projects": {
+    "project-1": "Project 1",
+    "project-2": "Project 2",
+    "project-3": "Project 3",
+    "project-4": "Project 4"
+  },
+  "externalPeerEnabled": false,
+  "compressedTransfer": false
+}

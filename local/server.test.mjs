@@ -1,0 +1,68 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {createOffice} from './server.mjs';
+test('clean portable workspace, real routes, token boundary and persisted progress',async()=>{
+ const p=mkdtempSync(join(tmpdir(),'stark-open-'));
+ const c=JSON.parse(readFileSync(new URL('./config.example.json',import.meta.url)));
+ Object.assign(c,{displayName:'Local Tester',workspaceName:'Example workspace',ownerId:'local_test',roomKey:'workspace_test',agentToken:randomBytes(32).toString('hex')});
+ c.sceneManifest="";
+ c.roles.peter={name:'Worker A',job:'Developer'};
+ const {fetchLocal,db,missing,sceneReady,sceneState,session}=createOffice(c,{dataDirectory:p,assetDirectory:join(p,'assets')});
+ let cookie='';const localOrigin='http://127.0.0.1:'+c.port;
+ const request=(url,opts={})=>fetchLocal(new Request(localOrigin+url,{...opts,headers:{host:'127.0.0.1:'+c.port,...(cookie&&!url.startsWith('/mcp')?{cookie}:{}),...opts.headers}}));
+ const mcp=(method,params={},authorized=true,extra={})=>request('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),headers:{'content-type':'application/json',...(authorized?{authorization:'Bearer '+c.agentToken}:{}),...extra}});
+ try{
+ const claim=await request('/session/claim',{method:'POST',headers:{origin:localOrigin,'sec-fetch-site':'same-origin','content-type':'application/json'},body:JSON.stringify({nonce:session.issue()})});assert.equal(claim.status,200);cookie=claim.headers.get('set-cookie').split(';')[0];
+ assert.equal(missing.length,0);assert.equal(sceneReady,false);assert.equal(sceneState,"not_configured");
+ const html=await (await request('/')).text();assert.ok(html.includes('installation.js'));assert.ok(!html.includes('>Private owner<'));
+ const inst=await (await request('/installation.js')).text();assert.ok(inst.includes('Example workspace'));assert.ok(inst.includes('Worker A'));assert.ok(!inst.includes(c.agentToken));
+ const empty=await (await request('/api/snapshot')).json();assert.deepEqual(empty.tasks,[]);
+ const roles=await (await request('/api/roles')).json();assert.equal(roles.roles.length,7);assert.equal(roles.roles.find(r=>r.role_key==='peter').fixed_role,'Developer');
+ assert.equal((await mcp('tools/list',{},false)).status,403);
+ assert.equal((await mcp('tools/list',{},true,{origin:'https://evil.invalid'})).status,403);
+ const tools=await (await mcp('tools/list')).json();assert.ok(tools.result.tools.some(t=>t.name==='sync_role_work'));
+ const now=new Date(Date.now()-2000).toISOString(),item={task_id:'task1',source_ref:'fixture-create',confirmed:true,observed_at:now,phase:'created',title:'User task',summary:'Example',task:{title:'User task',state:'upcoming',summary:'Example'}};
+ const rpc=async(name,args)=>{const r=await (await mcp('tools/call',{name,arguments:args})).json();return {error:!!r.result.isError,body:JSON.parse(r.result.content[0].text)}};
+ assert.ok(tools.result.tools.some(t=>t.name==='sync_task_events'));
+ assert.ok(!tools.result.tools.some(t=>/health/i.test(t.name)));
+ for(const name of ['role_health_records','health_archive_batches','health_archive_day_fields','health_archive_events'])assert.equal(db.prepare('SELECT count(*) n FROM '+name).get().n,0);
+ assert.equal(roles.roles.find(r=>r.role_key==='captain').health_record_count,0);
+ assert.equal((await rpc('sync_task_events',{events:[item]})).body.error,'PROJECT_ID_REQUIRED');
+ const created={...item,project_id:'project-2'};
+ assert.equal((await rpc('sync_task_events',{events:[created]})).body.recorded,1);
+ assert.equal((await rpc('sync_task_events',{events:[created]})).body.duplicate,1);
+ const message={task_id:'task1',source_ref:'fixture-coordination',confirmed:true,observed_at:new Date(Date.now()-1000).toISOString(),phase:'progress',title:'User task',summary:'Verified synthetic test',chat_message:{kind:'coordination',body_parts:['Exact user-visible test.'],confirmed_user_visible:true}};
+ assert.equal((await rpc('sync_task_events',{events:[message]})).body.recorded,1);
+ const contacts=await (await request('/api/task-chat/contacts')).json();assert.equal(contacts.contacts.length,7);assert.equal(contacts.contacts.find(x=>x.role_key==='peter').name,'Worker A');
+ const messages=await (await request('/api/task-chat/messages?role=jarvis&project=project-2')).json();assert.equal(messages.messages.length,1);assert.equal(messages.messages[0].body_text,'Exact user-visible test.');
+ assert.deepEqual((await (await request('/api/task-chat/messages?role=jarvis&project=project-1')).json()).messages,[]);
+ assert.equal((await request('/api/task-chat/contacts',{headers:{origin:'https://evil.invalid'}})).status,403);
+ const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const path='/api/health-archive/body-entry?date='+date;
+ const slot=await (await request(path)).json();assert.equal(slot.bodyRevision,'be:0');assert.equal(slot.fields.weightKg,null);
+ const emptyHealth=await(await request('/api/health-archive/snapshot')).json();assert.deepEqual(emptyHealth.days,[]);assert.equal(emptyHealth.expectedSyncLocalTime,null);
+ const bodyHeaders={'content-type':'application/json','origin':localOrigin,'sec-fetch-site':'same-origin','x-stark-body-write':'1'};
+ const packet={date,operationId:randomUUID(),expectedRevision:'be:0',fields:{weightKg:80,waistCm:90}};
+ assert.equal((await request('/api/health-archive/body-entry',{method:'POST',headers:bodyHeaders,body:JSON.stringify(packet)})).status,200);
+ assert.equal((await(await request(path)).json()).fields.weightKg,80);
+ assert.equal((await request('/health-archive/')).status,200);assert.equal((await request('/health-archive/unknown')).status,404);
+ assert.equal((await request('/api/health-archive/body-entry',{method:'POST',headers:{...bodyHeaders,origin:'https://evil.invalid'},body:JSON.stringify(packet)})).status,403);
+ for(const name of ['sync_health_archive_batch','read_health_archive_revision','sync_health_records','read_role_health']){
+  const result=await(await mcp('tools/call',{name,arguments:{}})).json();assert.equal(result.result.isError,true);
+ }
+ const localClient=await (await request('/assets/v18/client.js')).text();assert.doesNotThrow(()=>new Function(localClient));
+ assert.match(localClient,/stark-personal-profile/);assert.match(localClient,/stark-compact-nav/);assert.match(localClient,/hqNetworkRead/);assert.match(localClient,/createFreeCamera/);
+ assert.equal((await (await request('/api/snapshot')).json()).tasks[0].id,'task1');
+ assert.equal((await request('/api/sync',{method:'POST',body:'{}'})).status,403);
+ assert.equal((await request('/api/local/status')).status,200);
+ assert.equal((await request('/api/workflow/operations')).status,200);
+ assert.equal((await request('/api/workspace/search',{method:'POST',body:JSON.stringify({query:'User task'}),headers:{'content-type':'application/json',origin:localOrigin,'sec-fetch-site':'same-origin'}})).status,200);
+ assert.equal((await request('/assets/v18/client.js')).status,200);
+ assert.equal((await request('/assets/v18/scene-manifest.json')).status,404);
+ }finally{db.close()}
+ const reopened=createOffice(c,{dataDirectory:p,assetDirectory:join(p,'assets')});assert.equal(reopened.db.prepare('SELECT COUNT(*) n FROM tasks').get().n,1);reopened.db.close();rmSync(p,{recursive:true,force:true});
+});

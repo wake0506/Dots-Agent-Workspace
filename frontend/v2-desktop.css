@@ -1,0 +1,25 @@
+#dawDesktopHeader{display:none}
+html:is([data-daw-desktop="1"],[data-daw-desktop-probe="1"]) #shell:not(.hqShell)>#main>#dawDesktopHeader:not([hidden]){
+ display:flex;align-items:center;flex:0 0 44px;min-height:44px;min-width:0;margin-inline:8px;
+ padding-inline-start:12px;gap:8px;background:linear-gradient(#fff,var(--workspace-control,rgba(255,255,255,.74)) 66%,transparent);
+ border-radius:0 0 var(--workspace-control-radius,13px) var(--workspace-control-radius,13px);
+ color:var(--workspace-ink,#121214);user-select:none;overflow:hidden;box-shadow:none;
+}
+#dawDesktopHeader[hidden],#shell.hqShell #dawDesktopHeader{display:none!important}
+#dawDesktopTitle{min-width:0;max-width:min(45%,360px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:600;line-height:1.25}
+#dawDesktopDrag{align-self:stretch;flex:1 1 44px;min-width:24px;touch-action:none;cursor:default;-webkit-user-select:none}
+#dawDesktopControls{display:flex;align-items:stretch;flex:none;height:44px}
+#dawDesktopControls button{display:grid;place-items:center;position:relative;isolation:isolate;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:var(--workspace-control-radius,13px);background:transparent;cursor:default}
+#dawDesktopControls button::before{content:"";position:absolute;inset:5px;z-index:-1;border-radius:var(--workspace-control-radius,13px);pointer-events:none}
+#dawDesktopControls button:hover::before{background:rgba(36,39,43,.075)}
+#dawDesktopControls button:active::before{background:rgba(36,39,43,.13)}
+#dawDesktopControls button:focus-visible{outline:2px solid #51616a;outline-offset:-5px}
+html[data-daw-desktop="1"]:not([data-daw-desktop-probe="1"]) #shell:not(.hqShell) #dawDesktopDrag{-webkit-app-region:drag;app-region:drag}
+#dawDesktopHeader :is(button,a,input,select,textarea),#dawDesktopTitle,#dawDesktopControls{-webkit-app-region:no-drag;app-region:no-drag}
+#dawDesktopControls svg{width:14px;height:14px;pointer-events:none}
+html[data-daw-desktop-probe="1"]:not([data-daw-desktop="1"]) #dawDesktopControls{pointer-events:none;opacity:.5}
+@media(forced-colors:active){
+ #dawDesktopControls button:focus-visible{outline-color:Highlight}
+ #dawDesktopControls button:hover{color:HighlightText}
+ #dawDesktopControls button:hover::before{background:Highlight}
+}

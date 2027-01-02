@@ -1,0 +1,128 @@
+/* Shell-specific behavior and accessible dialogs. All UI selectors are module scoped. */
+.sf-app *, .sf-app *::before,.sf-app *::after{box-sizing:border-box}
+.sf-app [hidden]{display:none!important}
+.sf-app .stark-sr{position:absolute;width:1px;height:1px;overflow:hidden;margin:-1px;padding:0;border:0;clip-path:inset(50%);white-space:nowrap}
+.sf-app .stark-svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block;vertical-align:middle}
+.sf-app button,.sf-app input,.sf-app select {font:inherit}
+.sf-app button:focus-visible,.sf-app input:focus-visible,.sf-app select:focus-visible,.sf-app a:focus-visible,.sf-app summary:focus-visible{outline:2px solid #526c75;outline-offset:3px}
+.sf-app .stark-nav-item{color:inherit;cursor:pointer;text-decoration:none}
+.sf-app .stark-sidebar [aria-current="page"]{color:#242a2c!important;background:linear-gradient(125deg,#e3e6e8,#edf0f0)!important;border-color:#d5dadd!important}
+.sf-app .stark-skip{position:fixed;z-index:50;top:8px;left:8px;transform:translateY(-150%);background:white;padding:10px;border-radius:8px;color:#1b2427}
+.sf-app .stark-skip:focus{transform:none}
+.sf-app .stark-topbar{display:flex;align-items:center;gap:16px}
+.sf-app .stark-tools,.sf-app .stark-tabs,.sf-app .stark-brand,.sf-app .stark-brand-main,.sf-app .stark-page-title,.sf-app .stark-side-search,.sf-app .stark-account,.sf-app .stark-nav-item,.sf-app .stark-task-head,.sf-app .stark-side-action{display:flex;align-items:center}
+.sf-app .stark-tools{margin-inline-start:auto;gap:8px}
+.sf-app .stark-brand,.sf-app .stark-task-head{justify-content:space-between}
+.sf-app .stark-mobile-menu{display:none}
+.sf-app .stark-data-badge{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;color:#545c60;background:transparent;border:0;padding:6px;cursor:pointer}
+.sf-app .stark-data-badge i{height:6px;width:6px;border-radius:50%;background:#79828a}
+.sf-app .stark-side-section .stark-task-head{width:100%;font-size:12px;background:transparent;color:inherit;border:0;text-align:left;cursor:pointer}
+.sf-app .stark-side-section.is-shut .stark-task-head svg{transform:rotate(-90deg)}
+.sf-app .stark-side-section.is-shut .stark-task-list{display:none}
+.sf-app .stark-side-section .stark-task-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;border:0;background:none;color:inherit;cursor:pointer;text-align:left}
+.sf-app .stark-task-row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-app .stark-task-row time,.sf-app .stark-task-row small{font-size:11px;color:#58616a}
+.sf-app .stark-task-row time{font-variant-numeric:tabular-nums}
+.sf-app .stark-task-row:hover,.sf-app .stark-side-action:hover{background:#e8ebed}
+.sf-app .stark-source-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sf-app .stark-source-btn span,.sf-app .stark-page-title strong{white-space:nowrap}
+.sf-app .stark-scrim{display:none}
+.sf-app[data-embedded="true"] .stark-sidebar,.sf-app[data-embedded="true"] .stark-mobile-menu,.sf-app[data-embedded="true"] .stark-sidebar-toggle{display:none!important}
+.sf-app[data-embedded="true"]{grid-template-columns:minmax(0,1fr)!important}
+.sf-app[data-embedded="true"] .stark-main{width:100%;margin-left:0}
+.sf-app[data-collapsed="true"]:not([data-embedded="true"]){grid-template-columns:68px minmax(0,1fr)}
+.sf-app[data-collapsed="true"] .stark-sidebar{width:68px;min-width:0;padding-inline:8px}
+.sf-app[data-collapsed="true"] .stark-sidebar .stark-nav-text,.sf-app[data-collapsed="true"] .stark-sidebar .stark-brand-name,.sf-app[data-collapsed="true"] .stark-sidebar .stark-side-section,.sf-app[data-collapsed="true"] .stark-sidebar .stark-search-label,.sf-app[data-collapsed="true"] .stark-account .stark-account-text,.sf-app[data-collapsed="true"] .stark-account .stark-chevron{display:none}
+.sf-app[data-collapsed="true"] .stark-brand,.sf-app[data-collapsed="true"] .stark-nav-item,.sf-app[data-collapsed="true"] .stark-side-search,.sf-app[data-collapsed="true"] .stark-account {justify-content:center}
+.sf-app[data-collapsed="true"] .stark-brand-main{display:none}
+.sf-app .stark-dialog{border:1px solid #fff;border-radius:26px;padding:0;width:min(530px,calc(100vw - 32px));max-height:min(86dvh,820px);overflow:auto;background:linear-gradient(138deg,rgba(255,255,255,.99),rgba(235,240,241,.95));color:#1c2628;box-shadow:0 25px 85px #1c323b4a,inset 0 1px 1px white;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);margin:auto}
+.sf-app .stark-dialog::backdrop{background:rgba(36,46,52,.35);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.sf-app .stark-dialog-body{padding:25px;display:grid;gap:18px}
+.sf-app .stark-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sf-app .stark-dialog h2,.sf-app .stark-dialog p {margin:0}
+.sf-app .stark-dialog h2{font-size:23px;line-height:1.35;letter-spacing:-.035em;color:#192124}
+.sf-app .stark-dialog-kicker{font-size:10px;letter-spacing:.16em;color:#697579;font-weight:680;line-height:2}
+.sf-app .stark-dialog-note,.sf-app .stark-dialog small{font-size:12px;line-height:1.65;color:#59676c}
+.sf-app .stark-dialog-close,.sf-app .stark-dialog .stark-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cdd4d6;border-radius:11px;background:linear-gradient(145deg,#fff,#e9edef);padding:0 13px;min-height:40px;cursor:pointer;color:#293438}
+.sf-app .stark-dialog-close{height:38px;min-height:0;width:38px;padding:0}
+.sf-app .stark-dialog .primary,.sf-app .stark-private .stark-button{color:white;background:#20292c;border-color:#20292c}
+.sf-app .stark-dialog form{display:grid;gap:14px}
+.sf-app .stark-field{display:grid;gap:6px;font-size:12px;font-weight:600;color:#38464b}
+.sf-app .stark-field input,.sf-app .stark-field select,.sf-app .stark-search-input{width:100%;min-height:41px;border:1px solid #bfcacc;border-radius:9px;color:#1e2b30;background:rgba(255,255,255,.84);padding:8px 10px;font-variant-numeric:tabular-nums;font-size:14px}
+.sf-app .stark-form-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sf-app .stark-form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sf-app .stark-modal-foot{display:flex;justify-content:flex-end;gap:8px}
+.sf-app .stark-form-error{color:#8d3428;font-size:12px}
+.sf-app .stark-source-list{margin:0;padding:0;display:grid;gap:10px;list-style:none}
+.sf-app .stark-source-list li{border:1px solid #dbe2e4;border-radius:13px;padding:11px 13px;background:#ffffffa0;display:grid;grid-template-columns:22px 1fr;gap:0 10px}
+.sf-app .stark-source-list .stark-svg{grid-row:1/3;margin-top:4px}
+.sf-app .stark-source-list strong{font-size:14px;color:#253237}
+.sf-app .stark-source-list small{grid-column:2}
+.sf-app .stark-result-list{display:grid;gap:3px}
+.sf-app .stark-result{border:0;display:flex;align-items:center;gap:10px;background:transparent;border-radius:9px;color:#263539;padding:10px;text-align:left;cursor:pointer}
+.sf-app .stark-result:hover{background:#e1e8e9}
+.sf-app .stark-result small{margin-left:auto}
+.sf-app .stark-private{display:grid;justify-items:center;align-content:center;gap:14px;text-align:center;min-height:420px;background:linear-gradient(130deg,#ffffffe8,#e7edefd4);border:1px solid white;border-radius:24px;box-shadow:0 10px 35px #25323d0e}
+.sf-app .stark-private h2,.sf-app .stark-private p{margin:0}
+.sf-app .stark-private p{color:#56646a;font-size:14px}
+.sf-app .stark-private .stark-svg{width:28px;height:28px}
+.sf-app .stark-private .stark-button{border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-size:14px}
+.sf-app .stark-toast{pointer-events:none;position:fixed;bottom:22px;left:50%;z-index:80;transform:translateX(-50%);background:#232c2e;color:white;border:1px solid #ffffff36;border-radius:14px;padding:10px 16px;box-shadow:0 8px 32px #14202426;font-size:13px;max-width:90vw}
+.sf-app .stark-toast:empty{display:none}
+@media(max-width:900px) {
+  .sf-app[data-collapsed="true"]:not([data-embedded="true"]){grid-template-columns:minmax(0,1fr)}
+  .sf-app .stark-mobile-menu{display:inline-flex;flex:none}
+  .sf-app:not([data-embedded="true"]) .stark-sidebar{position:fixed;z-index:60;inset:0 auto 0 0;transform:translateX(-108%);transition:transform .18s;visibility:hidden;width:min(282px,84vw);max-height:100dvh;overflow:auto}
+  .sf-app[data-drawer="true"]:not([data-embedded="true"]) .stark-sidebar{visibility:visible;transform:none}
+  .sf-app[data-drawer="true"] .stark-scrim{display:block;position:fixed;inset:0;background:#1e282a47;border:0;z-index:59}
+  .sf-app .stark-topbar{flex-wrap:wrap;gap:8px}
+  .sf-app .stark-topbar .stark-tabs{order:3;width:100%;overflow:auto;scrollbar-width:none}
+}
+@media(max-width:500px){.sf-app .stark-source-btn span,.sf-app .stark-data-badge i{display:none}.sf-app .stark-data-badge{font-size:10px;padding:2px}.sf-app .stark-dialog-body{padding:18px}.sf-app .stark-form-grid.three{gap:5px}}
+@media(prefers-reduced-motion:reduce){.sf-app .stark-sidebar{transition:none!important}}
+
+/* V3: white workspace, understated controls, one compact source/sync label. */
+.sf-app .stark-data-badge{font-size:12px;line-height:1.3;font-weight:500;color:#687175;max-width:250px;overflow:hidden;text-overflow:ellipsis;gap:6px;padding:3px 0;min-height:34px}
+.sf-app .stark-data-badge[data-status="ready"] i{background:#008c8c}
+.sf-app .stark-data-badge[data-status="pending"] i,.sf-app .stark-data-badge[data-status="demo"] i{background:#9ba2a6}
+.sf-app .stark-data-badge[data-status="partial"] i{background:#9c7e47}
+.sf-app .stark-data-badge .stark-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sf-app .stark-dialog{background:#fff;color:#1c2628;border:1px solid #e5e7e9;border-radius:18px;box-shadow:0 16px 48px #1c323b20;backdrop-filter:none;-webkit-backdrop-filter:none}
+.sf-app .stark-dialog-body{padding:22px;gap:16px}
+.sf-app .stark-dialog h2{font-size:20px;letter-spacing:-.02em}
+.sf-app .stark-dialog-note,.sf-app .stark-dialog small{font-size:12px}
+.sf-app .stark-dialog-close,.sf-app .stark-dialog .stark-button{background:#fff;border:1px solid #e1e4e5;border-radius:9px;color:#283236}
+.sf-app .stark-dialog .primary{background:#25292b;color:#fff;border-color:#25292b}
+.sf-app .stark-source-list{gap:0}
+.sf-app .stark-source-list li{border:0;border-bottom:1px solid #eceef0;border-radius:0;padding:12px 0;background:none;column-gap:10px}
+.sf-app .stark-source-list strong{font-size:14px}
+.sf-app .stark-source-list small{font-size:12px}
+.sf-app .stark-field input,.sf-app .stark-field select,.sf-app .stark-search-input{border-color:#e0e4e5;background:#fff;border-radius:8px}
+.sf-app .stark-private{background:#fff;border-color:#eceef0;box-shadow:none;border-radius:16px}
+.sf-app .stark-private h2{font-size:20px}
+.sf-app .stark-private .stark-svg{width:25px;height:25px}
+.sf-app .stark-private p{font-size:12px}
+.sf-app .stark-source-rows{display:grid;grid-template-columns:minmax(88px,auto) minmax(0,1fr);column-gap:16px;row-gap:8px;margin:0;font-size:13px;line-height:1.5}
+.sf-app .stark-source-rows dt{color:#6a747a}
+.sf-app .stark-source-rows dd{margin:0;text-align:right;color:#222d31;overflow-wrap:anywhere}
+@media(max-width:700px){.sf-app .stark-data-badge{max-width:135px}}
+@media(max-width:460px){.sf-app .stark-data-badge{max-width:94px;font-size:10px;letter-spacing:-.025em}}
+
+/* V4 import affordance in the existing data-source sheet; no upload is simulated. */
+.sf-app .stark-source-content{display:grid;gap:12px}
+.sf-app .stark-upload{border-top:1px solid #e9ecee;padding-top:14px;display:grid;gap:9px}
+.sf-app .stark-upload-controls{justify-content:flex-start;flex-wrap:wrap}
+.sf-app .stark-upload-controls [data-command="refresh-watch"]{margin-inline-start:auto}
+.sf-app .stark-upload-files{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:5px;max-height:126px;overflow:auto;color:#4c585d;font-size:12px}
+.sf-app .stark-upload-files li{overflow-wrap:anywhere}
+.sf-app .stark-upload-status{font-size:12px;color:#526168;overflow-wrap:anywhere;line-height:1.45}
+.sf-app .stark-upload-receipt{font-variant-numeric:tabular-nums;color:#7a8589}
+
+/* Short desktop windows: reserve room for the entire daily detail inside the module. */
+@media(min-width:1050px) and (max-height:920px){
+  .sf-app[data-view="day"] .stark-topbar{min-height:56px;padding-block:7px}
+  .sf-app[data-view="day"] .stark-content{padding-block:14px 16px}
+}
+@media(min-width:1180px) and (max-height:740px){
+  .sf-app[data-view="day"] .stark-content{padding-block:10px}
+}
